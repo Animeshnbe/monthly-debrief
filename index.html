@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Monthly Debrief · Somo &amp; Co. (v1.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fff8ee;
+      --dot: #e8dcc8;
+      --surface: #ffffff;
+      --surface-soft: #fff3df;
+      --ink: #1e2330;
+      --ink-muted: #5a6070;
+      --border: #1e2330;
+      --shadow: 5px 5px 0 #1e2330;
+      --shadow-sm: 3px 3px 0 #1e2330;
+
+      --coral: #ff6f59;
+      --tangerine: #ff9248;
+      --butter: #ffd452;
+      --matcha: #24a19c;
+      --mint: #d8f3ee;
+      --indigo: #3b4287;
+      --sky: #d9ebff;
+      --peach: #ffe3d8;
+      --lemon: #fff3bd;
+
+      --card-accent: var(--matcha);
+      --radius: 22px;
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    html[data-theme="night"] {
+      --bg: #1d213a;
+      --dot: #2e3459;
+      --surface: #272c4d;
+      --surface-soft: #313860;
+      --ink: #fff6e8;
+      --ink-muted: #c2c6de;
+      --border: #ffd452;
+      --shadow: 5px 5px 0 #101325;
+      --shadow-sm: 3px 3px 0 #101325;
+
+      --mint: #1e4b4d;
+      --sky: #2c3f6e;
+      --peach: #523338;
+      --lemon: #4c4324;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle drifting line-art doodles */
+    .bg-doodles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.44;
+    }
+    html[data-theme="night"] .bg-doodles { opacity: 0.26; }
+    .doodle { position: absolute; color: var(--ink); }
+    .doodle.d1 { top: 7%; left: 3.5%; transform: rotate(-12deg); }
+    .doodle.d2 { top: 13%; right: 4.5%; transform: rotate(10deg); }
+    .doodle.d3 { bottom: 9%; left: 4.5%; transform: rotate(8deg); }
+    .doodle.d4 { bottom: 11%; right: 5%; transform: rotate(-8deg); }
+    .doodle.d5 { top: 47%; left: 2%; transform: rotate(-14deg); }
+    .doodle.d6 { top: 51%; right: 2.2%; transform: rotate(12deg); }
+
+    @media (max-width: 720px) {
+      .doodle.d5, .doodle.d6 { display: none; }
+      .doodle.d1 { top: 2%; left: -2%; transform: scale(0.72) rotate(-12deg); }
+      .doodle.d2 { top: 5%; right: -2%; transform: scale(0.72) rotate(10deg); }
+      .doodle.d3 { bottom: 2%; left: -2%; transform: scale(0.68) rotate(8deg); }
+      .doodle.d4 { bottom: 3%; right: -2%; transform: scale(0.68) rotate(-8deg); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 7px 13px;
+      background: var(--butter);
+      color: #1e2330;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .icon-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--border); }
+    .icon-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
+
+    .player-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--mint);
+      color: var(--ink);
+    }
+
+    /* Progress Rail */
+    .progress-wrap {
+      margin-bottom: 18px;
+      display: none;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .passport-rail {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 7px;
+    }
+    .stamp-dot {
+      height: 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      transition: background 0.25s ease, transform 0.25s ease;
+      cursor: pointer;
+      padding: 0;
+    }
+    .stamp-dot.done { background: var(--matcha); }
+    .stamp-dot.active { background: var(--butter); transform: scaleY(1.25); }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px 28px;
+      position: relative;
+      animation: cardPop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 560px) {
+      .card { padding: 22px 18px; border-radius: 18px; }
+    }
+
+    .card-accent-strip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: var(--card-accent);
+      border-bottom: 2px solid var(--border);
+      border-radius: calc(var(--radius) - 3px) calc(var(--radius) - 3px) 0 0;
+    }
+    @media (max-width: 560px) {
+      .card-accent-strip { border-radius: 15px 15px 0 0; }
+    }
+
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @keyframes boogie {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-6px) rotate(-4deg); }
+      50% { transform: translateY(0) rotate(4deg); }
+      75% { transform: translateY(-5px) rotate(-3deg); }
+    }
+    .wiggle { animation: wiggle 0.55s ease; }
+    .boogie { animation: boogie 0.65s ease 2; }
+
+    .sticker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 11px;
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      transform: rotate(-1.3deg);
+    }
+
+    /* Flight route mini-banner */
+    .route-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      background: var(--sky);
+      color: #1e2330;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    html[data-theme="night"] .route-bar {
+      color: #fff6e8;
+    }
+    .route-dots {
+      letter-spacing: 0.14em;
+      opacity: 0.7;
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .hero-top { grid-template-columns: 1fr; text-align: center; }
+      .hero-art { justify-self: center; }
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.85rem, 4.3vw, 2.7rem);
+      line-height: 1.08;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    h2.q-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.38rem, 3.1vw, 1.9rem);
+      line-height: 1.18;
+      margin: 0 0 8px;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1.4px solid var(--border);
+      color: var(--ink);
+    }
+
+    /* Setup panel */
+    .setup-box {
+      margin-top: 20px;
+      padding: 18px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+    }
+    .setup-label {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 600px) {
+      .mode-toggle { grid-template-columns: 1fr; }
+    }
+
+    .mode-btn {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.2s ease;
+    }
+    .mode-btn strong { display: block; font-size: 0.88rem; margin-bottom: 2px; }
+    .mode-btn span { display: block; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.3; }
+    .mode-btn.selected {
+      background: var(--butter);
+      color: #1e2330;
+      box-shadow: var(--shadow-sm);
+      transform: translate(-1px, -1px);
+    }
+    .mode-btn.selected span { color: #3a3f4e; }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .name-grid.single { grid-template-columns: 1fr; }
+    @media (max-width: 480px) {
+      .name-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-wrap label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 14px;
+      outline: none;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .field-input::placeholder, .field-textarea::placeholder { color: var(--ink-muted); opacity: 0.75; }
+    .field-input:focus, .field-textarea:focus {
+      box-shadow: var(--shadow-sm);
+      transform: translate(-1px, -1px);
+    }
+    .field-textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .perks-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 14px 0 0;
+    }
+    .mini-chip {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Spark chips */
+    .spark-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      margin: 16px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .spark-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .spark-chip {
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1.8px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.12s ease;
+    }
+    .spark-chip:hover {
+      background: var(--butter);
+      color: #1e2330;
+      transform: translateY(-2px);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+    .spark-chip.picked {
+      background: var(--matcha);
+      color: #fff;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    /* Cat comfort meter (Q4) */
+    .cat-scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin: 18px 0 14px;
+    }
+    @media (max-width: 600px) {
+      .cat-scale { grid-template-columns: 1fr; }
+    }
+    .cat-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 12px 8px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.18s ease;
+    }
+    @media (max-width: 600px) {
+      .cat-option { flex-direction: row; text-align: left; padding: 10px 12px; gap: 12px; }
+    }
+    .cat-option:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .cat-option.selected {
+      background: var(--butter);
+      color: #1e2330;
+      box-shadow: var(--shadow-sm);
+      transform: translate(-1px, -2px);
+    }
+    .cat-option .cat-lvl { font-family: var(--font-mono); font-size: 0.69rem; font-weight: 700; opacity: 0.75; }
+    .cat-option .cat-name { font-size: 0.77rem; font-weight: 700; line-height: 1.25; }
+
+    /* 0-10 Rating */
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 6px;
+      margin: 18px 0 14px;
+    }
+    @media (max-width: 560px) {
+      .rating-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .rate-btn {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+    }
+    .rate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 2px 2px 0 var(--border);
+      background: var(--sky);
+      color: #1e2330;
+    }
+    .rate-btn.selected {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+      transform: translate(-1px, -3px) scale(1.04);
+    }
+    .rating-ends {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+    .rating-verdict {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      background: var(--mint);
+      color: var(--ink);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      margin-bottom: 16px;
+      min-height: 68px;
+    }
+    .rating-verdict strong { display: block; font-size: 0.95rem; margin-bottom: 2px; }
+    .rating-verdict span { font-size: 0.84rem; color: var(--ink-muted); }
+    html[data-theme="day"] .rating-verdict span { color: #2f4342; }
+
+    /* Lightning round */
+    .rapid-group {
+      margin-bottom: 14px;
+      padding: 13px 14px;
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface-soft);
+    }
+    .rapid-q { font-weight: 700; font-size: 0.92rem; margin: 0 0 9px; }
+    .rapid-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .rapid-options { grid-template-columns: 1fr; }
+    }
+    .rapid-btn {
+      text-align: left;
+      padding: 9px 12px;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+    }
+    .rapid-btn:hover { transform: translateY(-1px); box-shadow: 2px 2px 0 var(--border); }
+    .rapid-btn.selected {
+      background: var(--butter);
+      color: #1e2330;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-weight: 800;
+      font-size: 0.93rem;
+      padding: 12px 20px;
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.18s ease;
+      text-decoration: none;
+    }
+    .btn:hover { transform: translate(-1.5px, -1.5px); box-shadow: 5px 5px 0 var(--border); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border); }
+    .btn-primary { background: var(--coral); color: #fff; }
+    .btn-primary.teal { background: var(--matcha); }
+    .btn-secondary { background: var(--surface); color: var(--ink); }
+    .btn-butter { background: var(--butter); color: #1e2330; }
+    .btn-ghost {
+      background: transparent;
+      border: 2px dashed var(--border);
+      box-shadow: none;
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      padding: 9px 14px;
+    }
+    .btn-ghost:hover { box-shadow: none; color: var(--ink); background: var(--surface-soft); }
+
+    .nudge {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--coral);
+      min-height: 18px;
+    }
+
+    /* Seal / Incoming Link Screen */
+    .seal-screen { text-align: center; padding: 14px 6px; }
+    .seal-stamp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 138px;
+      height: 138px;
+      border-radius: 50%;
+      border: 4px double var(--border);
+      background: var(--butter);
+      color: #1e2330;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      transform: rotate(-8deg);
+      margin: 10px auto 22px;
+      box-shadow: var(--shadow);
+    }
+    .seal-stamp.teal { background: var(--mint); transform: rotate(6deg); }
+    html[data-theme="night"] .seal-stamp.teal { color: #fff6e8; }
+    .seal-stamp span { font-size: 0.68rem; letter-spacing: 0.08em; }
+    .seal-stamp strong { font-family: var(--font-display); font-size: 1.45rem; margin: 2px 0; }
+
+    /* Share link callout inside Receipt */
+    .share-banner {
+      background: var(--mint);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .share-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .share-banner strong { display: block; font-size: 0.94rem; margin-bottom: 2px; }
+    .share-banner p { margin: 0; font-size: 0.82rem; color: var(--ink-muted); }
+    html[data-theme="day"] .share-banner p { color: #2b4443; }
+    .share-url-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .share-url-input {
+      flex: 1;
+      min-width: 180px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 8px 10px;
+      border: 1.8px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .local-hint {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+
+    /* Receipt Summary */
+    .receipt-header {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 2px dashed var(--border);
+      margin-bottom: 20px;
+    }
+    .issue-line {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .score-banner {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 17px;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      background: var(--butter);
+      color: #1e2330;
+      box-shadow: var(--shadow-sm);
+    }
+    .score-pill.teal { background: var(--matcha); color: #fff; }
+    .score-pill strong { font-family: var(--font-display); font-size: 1.4rem; line-height: 1; }
+    .score-pill span { font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700; text-transform: uppercase; }
+
+    .summary-item {
+      padding: 15px 16px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-soft);
+      margin-bottom: 13px;
+    }
+    .summary-q {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .summary-q-text {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.06rem;
+      margin: 0 0 11px;
+    }
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .answer-grid.single { grid-template-columns: 1fr; }
+    @media (max-width: 580px) {
+      .answer-grid { grid-template-columns: 1fr; }
+    }
+    .answer-box {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+    .answer-who {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .answer-who.p2 { background: var(--peach); }
+    .answer-text {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+    .answer-empty { font-style: italic; color: var(--ink-muted); }
+    .pill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.4px solid var(--border);
+      background: var(--lemon);
+      color: var(--ink);
+    }
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--matcha);
+      color: #fff;
+      border: 1.5px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .receipt-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 2px dashed var(--border);
+    }
+
+    .receipt-barcode {
+      text-align: center;
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.12em;
+    }
+    .barcode-bars {
+      display: inline-flex;
+      gap: 2px;
+      height: 26px;
+      align-items: stretch;
+      margin-bottom: 6px;
+    }
+    .barcode-bars i { display: block; background: var(--ink); }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .footer-note {
+      margin-top: auto;
+      padding-top: 22px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+    }
+    .keyboard-hint {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--ink-muted);
+      margin-top: 8px;
+      text-align: right;
+    }
+    @media (max-width: 560px) { .keyboard-hint { display: none; } }
+
+    /* Mini-Game: Midnight Cat Catch */
+    .game-hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0 12px;
+    }
+    @media (max-width: 480px) {
+      .game-hud { grid-template-columns: repeat(2, 1fr); }
+    }
+    .hud-pill {
+      padding: 8px 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      text-align: center;
+    }
+    .hud-pill span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+    .hud-pill strong {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      line-height: 1.15;
+    }
+    .hud-pill.hot { background: var(--butter); color: #1e2330; }
+    .hud-pill.hot span { color: #3a3f4e; }
+
+    .game-arena {
+      position: relative;
+      height: min(52vh, 360px);
+      min-height: 270px;
+      border: 2.5px solid var(--border);
+      border-radius: 18px;
+      background: var(--sky);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    html[data-theme="night"] .game-arena {
+      background: #171b33;
+      background-image:
+        radial-gradient(rgba(255, 212, 82, 0.42) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+    }
+    .game-arena.shake {
+      animation: arenaShake 0.28s ease;
+    }
+    @keyframes arenaShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: rgba(255, 248, 238, 0.86);
+      backdrop-filter: blur(2px);
+      z-index: 6;
+    }
+    html[data-theme="night"] .game-overlay {
+      background: rgba(23, 27, 51, 0.88);
+    }
+    .game-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 16px;
+      max-width: 440px;
+    }
+    .legend-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .legend-chip.bad {
+      background: var(--peach);
+      color: #1e2330;
+    }
+
+    .game-token {
+      position: absolute;
+      top: -64px;
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      border: 2.3px solid #1e2330;
+      box-shadow: 3px 3px 0 #1e2330;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      background: #fff;
+      color: #1e2330;
+      transition: transform 0.08s ease;
+      will-change: transform, top;
+      touch-action: manipulation;
+    }
+    .game-token:active { transform: scale(0.88); }
+    .game-token span.tok-pts {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-top: 1px;
+    }
+    .game-token.pop-out {
+      animation: tokenPop 0.18s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes tokenPop {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    .score-float {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #1e2330;
+      background: var(--butter);
+      border: 1.8px solid #1e2330;
+      border-radius: 999px;
+      padding: 2px 8px;
+      pointer-events: none;
+      z-index: 5;
+      animation: floatUp 0.65s ease forwards;
+    }
+    .score-float.bad {
+      background: var(--coral);
+      color: #fff;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -34px) scale(1.08); }
+    }
+
+    .game-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: var(--butter);
+      color: #1e2330;
+      margin-bottom: 10px;
+    }
+    .game-result-score {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      margin: 2px 0 6px;
+    }
+    .game-stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 10px 0 16px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+    }
+    .game-stats-row strong { color: var(--ink); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #1e2330 !important; }
+      .bg-doodles, .topbar, .progress-wrap, .share-banner, .receipt-footer-actions, .footer-note, #confetti-canvas { display: none !important; }
+      .app { max-width: 100%; padding: 0; }
+      .card { box-shadow: none !important; border: 2px solid #1e2330 !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle drifting doodles: cat, plane, noodles, moon, chess knight, code brackets -->
+  <div class="bg-doodles" aria-hidden="true">
+    <svg class="doodle d1" width="76" height="76" viewBox="0 0 80 80" fill="none">
+      <path d="M18 38L22 18L36 28H44L58 18L62 38C64 52 54 64 40 64C26 64 16 52 18 38Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="32" cy="42" r="2.5" fill="currentColor"/>
+      <circle cx="48" cy="42" r="2.5" fill="currentColor"/>
+      <path d="M36 50C38 52 42 52 44 50" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <svg class="doodle d2" width="78" height="60" viewBox="0 0 80 60" fill="none">
+      <path d="M8 38L72 12L54 50L38 35L8 38Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M38 35L72 12" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+    </svg>
+    <svg class="doodle d3" width="74" height="74" viewBox="0 0 80 80" fill="none">
+      <path d="M14 38H66C66 54 54 62 40 62C26 62 14 54 14 38Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M26 28C26 22 30 22 30 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M40 28C40 22 44 22 44 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M54 28C54 22 58 22 58 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <svg class="doodle d4" width="66" height="66" viewBox="0 0 70 70" fill="none">
+      <path d="M44 14C30 15 20 26 21 40C22 52 33 60 45 58C35 55 30 45 31 35C32 25 37 18 44 14Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="52" cy="22" r="2.2" fill="currentColor"/>
+      <path d="M56 34V40M53 37H59" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg class="doodle d5" width="54" height="54" viewBox="0 0 60 60" fill="none">
+      <path d="M18 48H42M22 48L24 34C18 32 16 24 22 18L20 12L28 16C34 15 41 21 39 30C37 36 33 39 33 48" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="29" cy="22" r="2" fill="currentColor"/>
+    </svg>
+    <svg class="doodle d6" width="58" height="58" viewBox="0 0 60 60" fill="none">
+      <path d="M22 18L10 30L22 42M38 18L50 30L38 42M33 14L27 46" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-pill">
+        <span>★</span>
+        <span>NOV → DEC · v1.0</span>
+      </div>
+      <div class="topbar-right">
+        <span class="player-badge" id="player-badge" style="display:none;"></span>
+        <button class="icon-btn" id="game-nav-btn" type="button" title="Play the solo Midnight Cat Catch mini-game">
+          <span>★</span>
+          <span id="game-nav-label">Mini-Game</span>
+        </button>
+        <button class="icon-btn" id="theme-toggle" type="button" title="Switch between Daytime Café and 2 AM Night-Owl mode">
+          <span id="theme-icon">☾</span>
+          <span id="theme-label">2 AM Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="progress-wrap" id="progress-wrap" aria-label="Question progress">
+      <div class="progress-meta">
+        <span id="progress-text">Stop 1 of 8</span>
+        <span id="progress-tag">BOARDING PASS</span>
+      </div>
+      <div class="passport-rail" id="passport-rail"></div>
+    </section>
+
+    <section id="stage" aria-live="polite"></section>
+
+    <footer class="footer-note">
+      status: 200 OK · zero cheese guaranteed · private link encoded in URL hash (no server, no tracking)
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "monthly_debrief_somo_v2";
+      const HIGHSCORE_KEY = "monthly_debrief_cat_catch_best_v1";
+      const DEFAULT_PARTNER = "Somo";
+
+      let returnScreen = "welcome";
+      let gameCleanup = null;
+      let gameState = { phase: "intro", score: 0, best: loadBestScore(), timeLeft: 20, caught: 0, maxStreak: 0, streak: 0, newRecord: false, surpriseMode: false };
+
+      function loadBestScore() {
+        try { return Number(localStorage.getItem(HIGHSCORE_KEY)) || 0; } catch { return 0; }
+      }
+      function saveBestScore(val) {
+        try { localStorage.setItem(HIGHSCORE_KEY, String(val)); } catch { /* ignore */ }
+      }
+      function stopMiniGame() {
+        if (typeof gameCleanup === "function") {
+          gameCleanup();
+          gameCleanup = null;
+        }
+      }
+
+      const SVG = {
+        heroCat: () => `
+          <svg width="118" height="106" viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Happy cat sticker">
+            <rect x="10" y="12" width="100" height="86" rx="22" fill="#FFD452" stroke="#1E2330" stroke-width="3"/>
+            <path d="M29 52L34 26L50 40H70L86 26L91 52C94 71 80 86 60 86C40 86 26 71 29 52Z" fill="#FFF8EE" stroke="#1E2330" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M40 53L48 53M72 53L80 53" stroke="#1E2330" stroke-width="3" stroke-linecap="round"/>
+            <path d="M42 53C42 57 46 57 46 53" fill="#1E2330"/>
+            <path d="M74 53C74 57 78 57 78 53" fill="#1E2330"/>
+            <path d="M55 62L60 66L65 62" stroke="#FF6F59" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="38" cy="63" r="4.5" fill="#FF9248" opacity="0.45"/>
+            <circle cx="82" cy="63" r="4.5" fill="#FF9248" opacity="0.45"/>
+            <path d="M18 56H28M19 63H29M92 56H102M91 63H101" stroke="#1E2330" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M97 22L99.5 28L106 30.5L99.5 33L97 39L94.5 33L88 30.5L94.5 28L97 22Z" fill="#FF6F59" stroke="#1E2330" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        `,
+        greenFlag: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#D8F3EE" stroke="#1E2330" stroke-width="2.5"/>
+            <path d="M16 36V12" stroke="#1E2330" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M16 13H34L29 19.5L34 26H16V13Z" fill="#24A19C" stroke="#1E2330" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>
+        `,
+        bugBranch: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#FFE3D8" stroke="#1E2330" stroke-width="2.5"/>
+            <circle cx="17" cy="16" r="4" fill="#FF9248" stroke="#1E2330" stroke-width="2.2"/>
+            <circle cx="17" cy="33" r="4" fill="#FFD452" stroke="#1E2330" stroke-width="2.2"/>
+            <circle cx="32" cy="24" r="4" fill="#24A19C" stroke="#1E2330" stroke-width="2.2"/>
+            <path d="M17 20V29M21 16C26 16 26 24 28 24" stroke="#1E2330" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        `,
+        noodles: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#FFF3BD" stroke="#1E2330" stroke-width="2.5"/>
+            <path d="M12 24H36C36 32 30 37 24 37C18 37 12 32 12 24Z" fill="#FF6F59" stroke="#1E2330" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M18 18C18 15 21 15 21 12M24 18C24 15 27 15 27 12M30 18C30 15 33 15 33 12" stroke="#1E2330" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `,
+        catMood: (lvl) => {
+          const faces = {
+            1: `<path d="M15 26C15 26 17 24 19 26M29 26C29 26 31 24 33 26" stroke="#1E2330" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="10" y="30" width="28" height="9" rx="3" fill="#3B4287" stroke="#1E2330" stroke-width="2.2"/>`,
+            2: `<circle cx="18" cy="25" r="2.7" fill="#1E2330"/><circle cx="30" cy="25" r="2.7" fill="#1E2330"/>
+                <path d="M22 30H26" stroke="#1E2330" stroke-width="2.2" stroke-linecap="round"/>`,
+            3: `<circle cx="18" cy="25" r="2.3" fill="#1E2330"/><circle cx="30" cy="25" r="2.3" fill="#1E2330"/>
+                <path d="M21 29.5L24 31L27 29.5" stroke="#1E2330" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+            4: `<path d="M15 25Q18 22 21 25M27 25Q30 22 33 25" stroke="#1E2330" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <path d="M21 29.5Q24 32.5 27 29.5" stroke="#FF6F59" stroke-width="2.4" stroke-linecap="round" fill="none"/>`,
+            5: `<path d="M15 25Q18 21 21 25M27 25Q30 21 33 25" stroke="#1E2330" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M20 29.5Q24 34 28 29.5" stroke="#FF6F59" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <circle cx="14" cy="29" r="2.3" fill="#FF9248" opacity="0.65"/><circle cx="34" cy="29" r="2.3" fill="#FF9248" opacity="0.65"/>`
+          };
+          return `
+            <svg width="48" height="44" viewBox="0 0 48 44" fill="none" aria-hidden="true">
+              <path d="M11 23L13 10L21 17H27L35 10L37 23C38 33 32 39 24 39C16 39 10 33 11 23Z" fill="#FFF8EE" stroke="#1E2330" stroke-width="2.3" stroke-linejoin="round"/>
+              ${faces[lvl] || faces[3]}
+            </svg>
+          `;
+        },
+        camera: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#FFE3D8" stroke="#1E2330" stroke-width="2.5"/>
+            <rect x="11" y="16" width="26" height="19" rx="5" fill="#FF6F59" stroke="#1E2330" stroke-width="2.3"/>
+            <circle cx="24" cy="25.5" r="5.5" fill="#FFF8EE" stroke="#1E2330" stroke-width="2.2"/>
+            <path d="M18 16L20 12H28L30 16" fill="#FFD452" stroke="#1E2330" stroke-width="2.1" stroke-linejoin="round"/>
+          </svg>
+        `,
+        plane: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#D9EBFF" stroke="#1E2330" stroke-width="2.5"/>
+            <path d="M11 27L37 15L29 35L22 27L11 27Z" fill="#FF9248" stroke="#1E2330" stroke-width="2.3" stroke-linejoin="round"/>
+          </svg>
+        `,
+        moonStar: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#D9EBFF" stroke="#1E2330" stroke-width="2.5"/>
+            <path d="M29 12C20 13 14 20 15 29C16 36 23 40 31 38C25 36 21 30 22 24C23 18 26 14 29 12Z" fill="#3B4287" stroke="#1E2330" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M33 15L34.2 18L37 19.2L34.2 20.4L33 23.4L31.8 20.4L29 19.2L31.8 18L33 15Z" fill="#FFD452" stroke="#1E2330" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        `,
+        knight: () => `
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="40" height="40" rx="12" fill="#D8F3EE" stroke="#1E2330" stroke-width="2.5"/>
+            <path d="M15 36H33M18 36L19.5 27C15 25 14 19 18 15L17 11L23 14C28 13.5 33 18 31 24C29.5 28.5 27 30 27 36" fill="#FFD452" stroke="#1E2330" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="18.5" r="1.6" fill="#1E2330"/>
+          </svg>
+        `
+      };
+
+      const CAT_LEVELS = [
+        { level: 1, label: "Peeking from behind the sofa" },
+        { level: 2, label: "Cautiously sniffing the room" },
+        { level: 3, label: "Sitting nearby, tail twitching" },
+        { level: 4, label: "Slow-blink approved" },
+        { level: 5, label: "Full loaf, zero filter" }
+      ];
+
+      const RAPID_QUESTIONS = [
+        {
+          id: "show",
+          prompt: "Binge-watch pick for our next talk?",
+          options: ["Comfort sitcom rewatch", "Twist-heavy thriller", "Anime / fantasy", "Chaotic reality TV"]
+        },
+        {
+          id: "chess",
+          prompt: "Our chess energy?",
+          options: ["Serious opening theory", "Blunder & laugh together", "Speed-run puzzles", "Flip the board at 2 AM"]
+        },
+        {
+          id: "cat",
+          prompt: "Shared cat personality tonight?",
+          options: ["3 AM zoomies", "16-hour nap squad", "Judgy bookshelf loaf", "Walking on the keyboard"]
+        },
+        {
+          id: "snack",
+          prompt: "Ultimate 1 AM call snack?",
+          options: ["Ramen / Maggi", "Ice cream tub", "Fries & dip", "Just vibes & water"]
+        },
+        {
+          id: "dance",
+          prompt: "Dance floor role?",
+          options: ["Main character energy", "Kitchen boogie at 1 AM", "Head-nodding VIP", "DJ & hype squad"]
+        }
+      ];
+
+      const RATING_VERDICTS = [
+        { max: 2, mood: 1, title: "500 Internal Server Error.", desc: "Emergency snack delivery + very honest chat dispatched." },
+        { max: 4, mood: 2, title: "Blundered the opening a bit.", desc: "Respect the honesty — hotfix v1.1 shipping ASAP." },
+        { max: 6, mood: 3, title: "Solid layover energy.", desc: "Good foundation — plenty of room for a window-seat upgrade." },
+        { max: 8, mood: 4, title: "200 OK + extra snacks territory.", desc: "Strong first sprint across two cities. Would renew." },
+        { max: 9, mood: 5, title: "Certified 2 AM call quality.", desc: "Michelin-star banter + strong return-flight energy." },
+        { max: 10, mood: 5, title: "Wait, really? Full cat approval!", desc: "Suspiciously high uptime — sure you didn't bump the slider?" }
+      ];
+
+      function getVerdict(score) {
+        if (score === null || score === undefined) {
+          return { mood: 3, title: "Tap a number to get the verdict.", desc: "0 = roll back the commit · 10 = Michelin star + cat approval." };
+        }
+        return RATING_VERDICTS.find(v => score <= v.max) || RATING_VERDICTS[RATING_VERDICTS.length - 1];
+      }
+
+      const QUESTIONS = [
+        {
+          id: "q1",
+          tag: "01 · Green Flag",
+          railTag: "GIT LOG --NICE",
+          accent: "#24a19c",
+          icon: SVG.greenFlag,
+          title: "What's one thing you like about me so far?",
+          hint: "Small stuff counts. Weird stuff definitely counts.",
+          placeholder: "Spill it — no poem needed...",
+          sparks: ["Good laughs", "Easy phone calls", "Actually listens", "Late-night chats", "Coder energy", "Cat vibes"]
+        },
+        {
+          id: "q2",
+          tag: "02 · Merge Conflicts",
+          railTag: "PATCH NOTES",
+          accent: "#ff9248",
+          icon: SVG.bugBranch,
+          title: "Is there anything about me that you've found difficult to understand or get used to?",
+          hint: "Zero offense taken — consider this the v1.0 user manual patch notes.",
+          placeholder: "Honest feedback gets instant respect...",
+          sparks: ["Texting habits", "Weird humor", "My schedule", "Overthinking", "Stubborn moments", "No bugs yet (suspicious)"]
+        },
+        {
+          id: "q3",
+          tag: "03 · Feature Request",
+          railTag: "BACKLOG / DLC",
+          accent: "#ffd452",
+          icon: SVG.noodles,
+          title: "Is there something you wish I did or did more often?",
+          hint: "Open a PR against my habits. Extra toppings allowed.",
+          placeholder: "Calls, little updates, playlists, food recs...",
+          sparks: ["More random photos", "Voice notes", "Plan watch parties", "More chess games", "Ask deeper questions", "Send memes"]
+        },
+        {
+          id: "q4",
+          tag: "04 · Cat Comfort Scale",
+          railTag: "COZY CORNER",
+          accent: "#3b4287",
+          icon: () => SVG.catMood(5),
+          title: "Do you feel comfortable being your authentic self around me?",
+          hint: "Official cat comfort scale — from 'hiding under the sofa' to 'full sunbeam loaf'.",
+          type: "cat",
+          placeholder: "Want to add a quick note? (Totally optional)"
+        },
+        {
+          id: "q5",
+          tag: "05 · Highlight Reel",
+          railTag: "PINNED MEMORY",
+          accent: "#ff6f59",
+          icon: SVG.camera,
+          title: "What's been your favourite moment with me so far?",
+          hint: "The one you'd turn into a fridge magnet or replay on a long flight.",
+          placeholder: "A 5-second joke, a late call, a chaotic tangent...",
+          sparks: ["Late-night call", "Laughing too hard", "TV show talk", "Food story", "Chess moment", "Random tangent"]
+        },
+        {
+          id: "q6",
+          tag: "06 · Next Quest & Travel",
+          railTag: "DATE + MAP PIN",
+          accent: "#24a19c",
+          icon: SVG.plane,
+          title: "Pick a call date for these next few weeks — or a place we should travel to someday!",
+          hint: "Remote ideas while we're in different cities, plus any cat-friendly food destination on your list.",
+          placeholder: "Drop a watch-party pick, a city, a café, or a chaotic itinerary...",
+          sparks: ["Watch party call", "Chess rematch", "Same takeout on video", "Playlist swap", "Cat café hunt", "Japan food crawl", "Europe wandering", "Mountain cabin", "Beach + zero alarms"]
+        },
+        {
+          id: "bonus",
+          tag: "Bonus · Night-Owl Review",
+          railTag: "0–10 SCORE",
+          accent: "#3b4287",
+          icon: SVG.moonStar,
+          title: "How would you rate the last month with me, truly?",
+          hint: "Brutal honesty respected. Explain your score if you feel like it.",
+          type: "rating",
+          placeholder: "Any review comments for the management? (Optional)"
+        },
+        {
+          id: "rapid",
+          tag: "Optional · Rapid Fire",
+          railTag: "BLITZ ROUND",
+          accent: "#24a19c",
+          icon: SVG.knight,
+          title: "5-tap blitz round! (TV, chess, cats & snacks)",
+          hint: "Super quick — if we both fill this out, matching picks get a badge.",
+          type: "rapid"
+        }
+      ];
+
+      function emptyAnswers() {
+        return {
+          q1: "", q1Tags: [],
+          q2: "", q2Tags: [],
+          q3: "", q3Tags: [],
+          q4Level: null, q4Note: "",
+          q5: "", q5Tags: [],
+          q6: "", q6Tags: [],
+          rating: null, ratingNote: "",
+          rapid: {}
+        };
+      }
+
+      const defaultState = {
+        theme: "day",
+        mode: "remote", // "remote" | "both" | "solo"
+        p1Name: DEFAULT_PARTNER,
+        p2Name: "",
+        screen: "welcome", // "welcome" | "incoming" | "question" | "pass" | "reveal"
+        activePlayer: "p1",
+        qIndex: 0,
+        answers: {
+          p1: emptyAnswers(),
+          p2: emptyAnswers()
+        },
+        remoteIncoming: null, // holds decoded { sender, answers, completedAt }
+        completedAt: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...structuredClone(defaultState),
+            ...parsed,
+            answers: {
+              p1: { ...emptyAnswers(), ...(parsed.answers?.p1 || {}) },
+              p2: { ...emptyAnswers(), ...(parsed.answers?.p2 || {}) }
+            }
+          };
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          const toSave = {
+            ...state,
+            screen: state.screen === "game" ? (returnScreen || "welcome") : state.screen,
+            remoteIncoming: null
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch { /* ignore */ }
+      }
+
+      // --- UTF-8 Safe Base64URL Hash Sharing (Zero backend!) ---
+      function encodeSharePayload(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = "";
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function decodeSharePayload(str) {
+        let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function buildShareUrl(playerKey) {
+        const sender = playerLabel(playerKey);
+        const payload = {
+          v: 2,
+          s: sender,
+          t: state.completedAt || new Date().toISOString(),
+          a: state.answers[playerKey]
+        };
+        const base = window.location.href.split("#")[0];
+        return `${base}#share=${encodeSharePayload(payload)}`;
+      }
+
+      function checkIncomingHash() {
+        const hash = window.location.hash || "";
+        if (!hash.startsWith("#share=")) return;
+        const token = hash.slice(7);
+        if (!token) return;
+        try {
+          const decoded = decodeSharePayload(token);
+          if (!decoded || !decoded.a) return;
+          state.remoteIncoming = {
+            sender: String(decoded.s || "Your partner").slice(0, 24),
+            completedAt: decoded.t || new Date().toISOString(),
+            answers: { ...emptyAnswers(), ...decoded.a }
+          };
+          state.screen = "incoming";
+        } catch {
+          showToast("That share link looks clipped — try Copy as Text!");
+        }
+      }
+
+      function clearHash() {
+        try {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch {
+          window.location.hash = "";
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function playerLabel(key) {
+        if (state.mode === "solo" || state.mode === "remote") {
+          if (key === "p1") return state.p1Name.trim() || DEFAULT_PARTNER;
+          return state.p2Name.trim() || "Me";
+        }
+        if (key === "p1") return state.p1Name.trim() || DEFAULT_PARTNER;
+        return state.p2Name.trim() || "Me";
+      }
+
+      function currentAnswers() {
+        return state.answers[state.activePlayer];
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2500);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.getElementById("theme-icon").textContent = state.theme === "night" ? "☀" : "☾";
+        document.getElementById("theme-label").textContent = state.theme === "night" ? "Day Café" : "2 AM Mode";
+      }
+
+      function isLateNight() {
+        const h = new Date().getHours();
+        return h >= 23 || h < 5;
+      }
+
+      function formatTimestamp(iso) {
+        const d = iso ? new Date(iso) : new Date();
+        const dateStr = d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        const timeStr = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        const h = d.getHours();
+        const nightTag = (h >= 23 || h < 5) ? " · CERTIFIED NIGHT OWL" : "";
+        return `${dateStr} · ${timeStr}${nightTag}`;
+      }
+
+      function launchConfetti(durationMs = 2000) {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width = window.innerWidth;
+        const h = canvas.height = window.innerHeight;
+        const colors = ["#ff6f59", "#ffd452", "#24a19c", "#ff9248", "#3b4287", "#fff8ee"];
+        const pieces = Array.from({ length: 85 }, () => ({
+          x: Math.random() * w,
+          y: -20 - Math.random() * h * 0.35,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 3.2 + Math.random() * 4.2,
+          size: 6 + Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: Math.random() > 0.35 ? "rect" : "circle"
+        }));
+
+        const start = performance.now();
+        function tick(now) {
+          const elapsed = now - start;
+          ctx.clearRect(0, 0, w, h);
+          const fade = elapsed > durationMs ? Math.max(0, 1 - (elapsed - durationMs) / 700) : 1;
+          ctx.globalAlpha = fade;
+          pieces.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            p.vy += 0.045;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.strokeStyle = "#1e2330";
+            ctx.lineWidth = 1.2;
+            if (p.shape === "rect") {
+              ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              ctx.strokeRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            } else {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          });
+          if (elapsed < durationMs + 700) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, w, h);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function isAnswered(id, ans) {
+        if (id === "q4") return ans.q4Level !== null || (ans.q4Note && ans.q4Note.trim());
+        if (id === "bonus") return ans.rating !== null;
+        if (id === "rapid") return Object.keys(ans.rapid || {}).length > 0;
+        const tags = ans[id + "Tags"] || [];
+        return (ans[id] && ans[id].trim().length > 0) || tags.length > 0;
+      }
+
+      function hasSecondPlayerData() {
+        return state.mode === "both" || (state.mode === "remote" && (isAnswered("q1", state.answers.p2) || state.answers.p2.rating !== null || isAnswered("q4", state.answers.p2)));
+      }
+
+      function renderProgress() {
+        const wrap = document.getElementById("progress-wrap");
+        const badge = document.getElementById("player-badge");
+        if (state.screen !== "question") {
+          wrap.classList.remove("visible");
+          badge.style.display = "none";
+          return;
+        }
+        wrap.classList.add("visible");
+        badge.style.display = "inline-flex";
+        badge.textContent = (state.mode === "both" || (state.mode === "remote" && state.activePlayer === "p2"))
+          ? `✎ ${playerLabel(state.activePlayer)} (${state.activePlayer === "p1" ? "1/2" : "2/2"})`
+          : `✎ ${playerLabel("p1")}`;
+
+        const q = QUESTIONS[state.qIndex];
+        document.getElementById("progress-text").textContent = `Stop ${state.qIndex + 1} of ${QUESTIONS.length}`;
+        document.getElementById("progress-tag").textContent = q.railTag;
+
+        const rail = document.getElementById("passport-rail");
+        rail.style.gridTemplateColumns = `repeat(${QUESTIONS.length}, 1fr)`;
+        rail.innerHTML = QUESTIONS.map((item, idx) => {
+          const cls = idx === state.qIndex ? "active" : (isAnswered(item.id, currentAnswers()) ? "done" : "");
+          return `<button type="button" class="stamp-dot ${cls}" data-jump="${idx}" title="Jump to stop ${idx + 1}" aria-label="Go to question ${idx + 1}"></button>`;
+        }).join("");
+
+        rail.querySelectorAll(".stamp-dot").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.qIndex = Number(btn.dataset.jump);
+            saveState();
+            render();
+          });
+        });
+      }
+
+      function renderWelcome(stage) {
+        const hasDraft = isAnswered("q1", state.answers.p1) || state.answers.p1.rating !== null;
+        const lateChip = isLateNight()
+          ? `<span class="mini-chip">☾ Past 11? Try 2 AM Mode</span>`
+          : `<span class="mini-chip">☾ 2 AM night-owl friendly</span>`;
+
+        stage.innerHTML = `
+          <div class="card" style="--card-accent: #ff6f59;">
+            <div class="card-accent-strip"></div>
+            <div class="sticker-row">
+              <span class="tag-stamp">★ Certified Low-Cheese Zone</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-muted);">build v1.0</span>
+            </div>
+
+            <div class="hero-top">
+              <div>
+                <div class="route-bar">
+                  <span>CITY A</span>
+                  <span class="route-dots">• • ✈ • •</span>
+                  <span>CITY B</span>
+                </div>
+                <h1>Hey ${escapeHtml(state.p1Name.trim() || DEFAULT_PARTNER)}:<br/>Month One Debrief</h1>
+                <p class="subtitle">
+                  We officially made it past November (across two cities and a lot of phone calls). Grab a late-night snack, summon your inner sleepy cat, and push an honest review — <span class="code-inline">no cheese</span> allowed.
+                </p>
+              </div>
+              <div class="hero-art" id="hero-cat" style="cursor:pointer;" title="Boop the cat">${SVG.heroCat()}</div>
+            </div>
+
+            <div class="perks-strip">
+              <span class="mini-chip">6 real questions + 0–10</span>
+              <span class="mini-chip">TV · chess · cats · travel</span>
+              <span class="mini-chip">Shareable reply link</span>
+              ${lateChip}
+            </div>
+
+            <div class="setup-box">
+              <span class="setup-label">How are we doing this?</span>
+              <div class="mode-toggle">
+                <button type="button" class="mode-btn ${state.mode === "remote" ? "selected" : ""}" data-mode="remote">
+                  <strong>Send a Link</strong>
+                  <span>Different cities — answer &amp; share a reply link</span>
+                </button>
+                <button type="button" class="mode-btn ${state.mode === "both" ? "selected" : ""}" data-mode="both">
+                  <strong>Pass the Phone</strong>
+                  <span>Same room — lock, swap &amp; reveal side-by-side</span>
+                </button>
+                <button type="button" class="mode-btn ${state.mode === "solo" ? "selected" : ""}" data-mode="solo">
+                  <strong>Solo Receipt</strong>
+                  <span>One person fills it out &amp; copies the summary</span>
+                </button>
+              </div>
+
+              <span class="setup-label">${state.mode === "both" ? "Player names" : "Who's answering right now?"}</span>
+              <div class="name-grid ${state.mode === "both" ? "" : "single"}">
+                <div class="field-wrap">
+                  <label for="p1-name">${state.mode === "both" ? "First person (goes first)" : "Your name / nickname"}</label>
+                  <input class="field-input" id="p1-name" type="text" maxlength="24" placeholder="Somo" value="${escapeHtml(state.p1Name)}" />
+                </div>
+                ${state.mode === "both" ? `
+                  <div class="field-wrap">
+                    <label for="p2-name">Second person</label>
+                    <input class="field-input" id="p2-name" type="text" maxlength="24" placeholder="Your name" value="${escapeHtml(state.p2Name)}" />
+                  </div>` : ""}
+              </div>
+            </div>
+
+            <div class="actions">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${hasDraft ? `<button type="button" class="btn btn-ghost" id="reset-draft">Start fresh</button>` : ""}
+                <button type="button" class="btn btn-butter" id="welcome-game-btn">★ Play Mini-Game</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="start-btn">git checkout &amp; start →</button>
+            </div>
+          </div>
+        `;
+
+        const cat = document.getElementById("hero-cat");
+        cat.addEventListener("click", () => {
+          cat.classList.remove("wiggle");
+          void cat.offsetWidth;
+          cat.classList.add("wiggle");
+          showToast("Mrrp! Cat approves this PR.");
+        });
+
+        stage.querySelectorAll(".mode-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.mode = btn.dataset.mode;
+            saveState();
+            renderWelcome(stage);
+          });
+        });
+
+        const p1 = document.getElementById("p1-name");
+        const p2 = document.getElementById("p2-name");
+        p1.addEventListener("input", () => { state.p1Name = p1.value; saveState(); });
+        if (p2) p2.addEventListener("input", () => { state.p2Name = p2.value; saveState(); });
+
+        const resetBtn = document.getElementById("reset-draft");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            state.answers = { p1: emptyAnswers(), p2: emptyAnswers() };
+            state.activePlayer = "p1";
+            state.qIndex = 0;
+            state.completedAt = null;
+            saveState();
+            showToast("Clean repo! Ready to start.");
+            render();
+          });
+        }
+
+        document.getElementById("welcome-game-btn").addEventListener("click", openMiniGame);
+
+        document.getElementById("start-btn").addEventListener("click", () => {
+          state.screen = "question";
+          state.activePlayer = "p1";
+          state.qIndex = 0;
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      function renderIncoming(stage) {
+        const inc = state.remoteIncoming;
+        if (!inc) {
+          state.screen = "welcome";
+          render();
+          return;
+        }
+        stage.innerHTML = `
+          <div class="card seal-screen" style="--card-accent: #24a19c;">
+            <div class="card-accent-strip"></div>
+            <div class="seal-stamp teal">
+              <span>INCOMING</span>
+              <strong>POSTCARD</strong>
+              <span>NO PEEKING</span>
+            </div>
+            <h2 class="q-title">${escapeHtml(inc.sender)} sent their answers!</h2>
+            <p class="subtitle" style="max-width:470px;margin:0 auto 18px;">
+              Filed on ${escapeHtml(formatTimestamp(inc.completedAt))}. Want to answer yours first for a blind side-by-side reveal, or peek right away?
+            </p>
+            <div class="setup-box" style="max-width:360px;margin:0 auto 18px;text-align:left;">
+              <label class="setup-label" for="inc-my-name">Your name (optional)</label>
+              <input class="field-input" id="inc-my-name" type="text" maxlength="24" placeholder="Your name" value="${escapeHtml(state.p2Name)}" />
+            </div>
+            <div class="actions" style="justify-content:center;">
+              <button type="button" class="btn btn-primary teal" id="inc-answer">Answer Mine First &amp; Compare →</button>
+              <button type="button" class="btn btn-secondary" id="inc-peek">Peek at ${escapeHtml(inc.sender)}'s Receipt</button>
+            </div>
+          </div>
+        `;
+
+        const nameInput = document.getElementById("inc-my-name");
+        nameInput.addEventListener("input", () => { state.p2Name = nameInput.value; });
+
+        document.getElementById("inc-answer").addEventListener("click", () => {
+          state.mode = "remote";
+          state.p1Name = inc.sender;
+          state.answers.p1 = { ...emptyAnswers(), ...inc.answers };
+          state.answers.p2 = emptyAnswers();
+          state.activePlayer = "p2";
+          state.qIndex = 0;
+          state.completedAt = inc.completedAt;
+          state.remoteIncoming = null;
+          state.screen = "question";
+          clearHash();
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        document.getElementById("inc-peek").addEventListener("click", () => {
+          state.mode = "solo";
+          state.p1Name = inc.sender;
+          state.answers.p1 = { ...emptyAnswers(), ...inc.answers };
+          state.answers.p2 = emptyAnswers();
+          state.completedAt = inc.completedAt;
+          state.remoteIncoming = null;
+          state.screen = "reveal";
+          clearHash();
+          saveState();
+          render();
+          launchConfetti(1800);
+        });
+      }
+
+      function renderQuestion(stage) {
+        const q = QUESTIONS[state.qIndex];
+        const ans = currentAnswers();
+        const isLast = state.qIndex === QUESTIONS.length - 1;
+        const nextText = isLast
+          ? (state.mode === "both" && state.activePlayer === "p1"
+              ? "Seal My Answers →"
+              : (state.mode === "remote" && state.activePlayer === "p2" ? "Unlock Both Receipts →" : "Reveal My Receipt →"))
+          : "Next Stop →";
+
+        let bodyHtml = "";
+
+        if (q.type === "cat") {
+          bodyHtml = `
+            <div class="cat-scale" role="radiogroup" aria-label="Cat comfort scale">
+              ${CAT_LEVELS.map(item => `
+                <button type="button" class="cat-option ${ans.q4Level === item.level ? "selected" : ""}" data-cat="${item.level}" role="radio" aria-checked="${ans.q4Level === item.level}">
+                  ${SVG.catMood(item.level)}
+                  <div>
+                    <span class="cat-lvl">LVL ${item.level}/5</span>
+                    <div class="cat-name">${escapeHtml(item.label)}</div>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+            <textarea class="field-textarea" id="q-input" style="min-height:90px;" placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(ans.q4Note)}</textarea>
+          `;
+        } else if (q.type === "rating") {
+          const v = getVerdict(ans.rating);
+          bodyHtml = `
+            <div class="rating-grid" role="radiogroup" aria-label="Rating from 0 to 10">
+              ${Array.from({ length: 11 }, (_, n) => `
+                <button type="button" class="rate-btn ${ans.rating === n ? "selected" : ""}" data-rate="${n}" role="radio" aria-checked="${ans.rating === n}">${n}</button>
+              `).join("")}
+            </div>
+            <div class="rating-ends">
+              <span>0 · rollback commit</span>
+              <span>10 · cat + Michelin approved</span>
+            </div>
+            <div class="rating-verdict">
+              <div id="verdict-cat">${SVG.catMood(v.mood)}</div>
+              <div>
+                <strong id="verdict-title">${escapeHtml(v.title)}</strong>
+                <span id="verdict-desc">${escapeHtml(v.desc)}</span>
+              </div>
+            </div>
+            <textarea class="field-textarea" id="q-input" style="min-height:84px;" placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(ans.ratingNote)}</textarea>
+          `;
+        } else if (q.type === "rapid") {
+          bodyHtml = RAPID_QUESTIONS.map(rq => `
+            <div class="rapid-group">
+              <p class="rapid-q">${escapeHtml(rq.prompt)}</p>
+              <div class="rapid-options">
+                ${rq.options.map(opt => `
+                  <button type="button" class="rapid-btn ${ans.rapid[rq.id] === opt ? "selected" : ""}" data-rq="${rq.id}" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+                `).join("")}
+              </div>
+            </div>
+          `).join("");
+        } else {
+          const picked = ans[q.id + "Tags"] || [];
+          bodyHtml = `
+            <div class="spark-label">Optional quick tags (tap any that fit):</div>
+            <div class="spark-chips">
+              ${q.sparks.map(s => `
+                <button type="button" class="spark-chip ${picked.includes(s) ? "picked" : ""}" data-spark="${escapeHtml(s)}">${escapeHtml(s)}</button>
+              `).join("")}
+            </div>
+            <textarea class="field-textarea" id="q-input" placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(ans[q.id])}</textarea>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="card" style="--card-accent: ${q.accent};">
+            <div class="card-accent-strip"></div>
+            <div class="sticker-row">
+              <span class="tag-stamp">${escapeHtml(q.tag)}</span>
+              ${q.icon()}
+            </div>
+            <h2 class="q-title">${escapeHtml(q.title)}</h2>
+            <p class="subtitle">${escapeHtml(q.hint)}</p>
+
+            ${bodyHtml}
+
+            <div class="nudge" id="nudge"></div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-secondary" id="prev-btn">← ${state.qIndex === 0 ? "Back" : "Previous"}</button>
+              <button type="button" class="btn ${isLast ? "btn-primary teal" : "btn-primary"}" id="next-btn">${nextText}</button>
+            </div>
+            <div class="keyboard-hint">Tip: Shift + Enter or ← / → to move · normal Enter adds a new line</div>
+          </div>
+        `;
+
+        const textarea = document.getElementById("q-input");
+        if (textarea) {
+          textarea.addEventListener("input", () => {
+            if (q.type === "cat") ans.q4Note = textarea.value;
+            else if (q.type === "rating") ans.ratingNote = textarea.value;
+            else ans[q.id] = textarea.value;
+            saveState();
+            renderProgress();
+          });
+        }
+
+        if (q.sparks) {
+          stage.querySelectorAll(".spark-chip").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const key = q.id + "Tags";
+              const tag = btn.dataset.spark;
+              const arr = ans[key] || [];
+              const idx = arr.indexOf(tag);
+              if (idx >= 0) { arr.splice(idx, 1); btn.classList.remove("picked"); }
+              else { arr.push(tag); btn.classList.add("picked"); }
+              ans[key] = arr;
+              saveState();
+              renderProgress();
+            });
+          });
+        }
+
+        if (q.type === "cat") {
+          stage.querySelectorAll(".cat-option").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const lvl = Number(btn.dataset.cat);
+              ans.q4Level = lvl;
+              stage.querySelectorAll(".cat-option").forEach(b => {
+                const active = Number(b.dataset.cat) === lvl;
+                b.classList.toggle("selected", active);
+                b.setAttribute("aria-checked", active);
+              });
+              document.getElementById("nudge").textContent = "";
+              saveState();
+              renderProgress();
+            });
+          });
+        }
+
+        if (q.type === "rating") {
+          stage.querySelectorAll(".rate-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const score = Number(btn.dataset.rate);
+              ans.rating = score;
+              stage.querySelectorAll(".rate-btn").forEach(b => {
+                const active = Number(b.dataset.rate) === score;
+                b.classList.toggle("selected", active);
+                b.setAttribute("aria-checked", active);
+              });
+              const v = getVerdict(score);
+              document.getElementById("verdict-cat").innerHTML = SVG.catMood(v.mood);
+              document.getElementById("verdict-title").textContent = v.title;
+              document.getElementById("verdict-desc").textContent = v.desc;
+              document.getElementById("nudge").textContent = "";
+              saveState();
+              renderProgress();
+            });
+          });
+        }
+
+        if (q.type === "rapid") {
+          stage.querySelectorAll(".rapid-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const rq = btn.dataset.rq;
+              const opt = btn.dataset.opt;
+              if (ans.rapid[rq] === opt) {
+                delete ans.rapid[rq];
+                btn.classList.remove("selected");
+              } else {
+                ans.rapid[rq] = opt;
+                stage.querySelectorAll(`.rapid-btn[data-rq="${rq}"]`).forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected");
+              }
+              saveState();
+              renderProgress();
+            });
+          });
+        }
+
+        document.getElementById("prev-btn").addEventListener("click", goPrev);
+        document.getElementById("next-btn").addEventListener("click", goNext);
+      }
+
+      function goPrev() {
+        if (state.qIndex > 0) state.qIndex--;
+        else state.screen = "welcome";
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function goNext() {
+        const q = QUESTIONS[state.qIndex];
+        const ans = currentAnswers();
+        const nudge = document.getElementById("nudge");
+        if (q.type === "rating" && ans.rating === null) {
+          if (nudge) nudge.textContent = "Pick a number 0–10 first (promise we can handle it).";
+          return;
+        }
+        if (q.type === "cat" && ans.q4Level === null) {
+          if (nudge) nudge.textContent = "Pick a cat comfort level first (1–5).";
+          return;
+        }
+        if (state.qIndex < QUESTIONS.length - 1) {
+          state.qIndex++;
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (state.mode === "both" && state.activePlayer === "p1") {
+          state.screen = "pass";
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          state.completedAt = new Date().toISOString();
+          returnScreen = "reveal";
+          stopMiniGame();
+          gameState = { ...gameState, phase: "intro", score: 0, timeLeft: 20, caught: 0, streak: 0, maxStreak: 0, newRecord: false, surpriseMode: true };
+          state.screen = "game";
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          launchConfetti(1400);
+        }
+      }
+
+      function renderPass(stage) {
+        stage.innerHTML = `
+          <div class="card seal-screen" style="--card-accent: #ffd452;">
+            <div class="card-accent-strip"></div>
+            <div class="seal-stamp">
+              <span>STAMPED</span>
+              <strong>LOCKED</strong>
+              <span>NO PEEKING</span>
+            </div>
+            <h2 class="q-title">${escapeHtml(playerLabel("p1"))}'s answers are sealed!</h2>
+            <p class="subtitle" style="max-width:440px;margin:0 auto 24px;">
+              Hand the device over to <strong>${escapeHtml(playerLabel("p2"))}</strong>. Once they finish, both sets of answers reveal side-by-side.
+            </p>
+            <div class="actions" style="justify-content:center;">
+              <button type="button" class="btn btn-secondary" id="edit-p1">← Edit Mine</button>
+              <button type="button" class="btn btn-primary teal" id="start-p2">Pass to ${escapeHtml(playerLabel("p2"))} →</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("edit-p1").addEventListener("click", () => {
+          state.screen = "question";
+          state.activePlayer = "p1";
+          state.qIndex = QUESTIONS.length - 1;
+          saveState();
+          render();
+        });
+        document.getElementById("start-p2").addEventListener("click", () => {
+          state.screen = "question";
+          state.activePlayer = "p2";
+          state.qIndex = 0;
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      function formatTextAnswer(text, tags) {
+        const cleanTags = (tags || []).filter(Boolean);
+        const cleanText = (text || "").trim();
+        if (!cleanTags.length && !cleanText) {
+          return `<p class="answer-text answer-empty">Left blank (mysterious energy).</p>`;
+        }
+        const tagHtml = cleanTags.length
+          ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:${cleanText ? "7px" : "0"};">
+              ${cleanTags.map(t => `<span class="pill-tag">${escapeHtml(t)}</span>`).join("")}
+            </div>`
+          : "";
+        return `${tagHtml}${cleanText ? `<p class="answer-text">${escapeHtml(cleanText)}</p>` : ""}`;
+      }
+
+      function formatCatAnswer(ans) {
+        if (ans.q4Level === null && !(ans.q4Note || "").trim()) {
+          return `<p class="answer-text answer-empty">Skipped</p>`;
+        }
+        const info = CAT_LEVELS.find(c => c.level === ans.q4Level);
+        return `
+          ${info ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:${(ans.q4Note || "").trim() ? "8px" : "0"};">
+            ${SVG.catMood(info.level)}
+            <div>
+              <strong style="display:block;font-size:0.9rem;">Level ${info.level}/5</strong>
+              <span style="font-size:0.81rem;color:var(--ink-muted);">${escapeHtml(info.label)}</span>
+            </div>
+          </div>` : ""}
+          ${(ans.q4Note || "").trim() ? `<p class="answer-text">${escapeHtml(ans.q4Note.trim())}</p>` : ""}
+        `;
+      }
+
+      function formatRatingAnswer(ans) {
+        if (ans.rating === null) return `<p class="answer-text answer-empty">No score picked</p>`;
+        const v = getVerdict(ans.rating);
+        return `
+          <div style="margin-bottom:${(ans.ratingNote || "").trim() ? "6px" : "0"};">
+            <strong style="font-family:var(--font-display);font-size:1.25rem;">${ans.rating}/10</strong>
+            <span style="font-size:0.81rem;color:var(--ink-muted);margin-left:6px;">— ${escapeHtml(v.title)}</span>
+          </div>
+          ${(ans.ratingNote || "").trim() ? `<p class="answer-text">${escapeHtml(ans.ratingNote.trim())}</p>` : ""}
+        `;
+      }
+
+      function buildPlainTextReport() {
+        const showBoth = hasSecondPlayerData();
+        const players = showBoth ? ["p1", "p2"] : ["p1"];
+        const lines = [
+          "================================",
+          "THE MONTHLY DEBRIEF · NOV -> DEC",
+          formatTimestamp(state.completedAt),
+          "================================",
+          ""
+        ];
+
+        const addQ = (title, fn) => {
+          lines.push(title);
+          players.forEach(k => lines.push(`  [${playerLabel(k)}] ${fn(state.answers[k])}`));
+          lines.push("");
+        };
+
+        const joinTagText = (tags, text) => {
+          const t = (tags || []).length ? `(${tags.join(", ")}) ` : "";
+          return (t + (text || "").trim()).trim() || "(blank)";
+        };
+
+        addQ("1. What's one thing you like about me so far?", a => joinTagText(a.q1Tags, a.q1));
+        addQ("2. Anything difficult to understand or get used to?", a => joinTagText(a.q2Tags, a.q2));
+        addQ("3. Something you wish I did or did more often?", a => joinTagText(a.q3Tags, a.q3));
+        addQ("4. Authentic self / Cat Comfort Scale?", a => {
+          const info = CAT_LEVELS.find(c => c.level === a.q4Level);
+          const lbl = info ? `${info.level}/5 — ${info.label}` : "N/A";
+          return (a.q4Note || "").trim() ? `${lbl} | ${a.q4Note.trim()}` : lbl;
+        });
+        addQ("5. Favourite moment so far?", a => joinTagText(a.q5Tags, a.q5));
+        addQ("6. Call date idea / travel destination?", a => joinTagText(a.q6Tags, a.q6));
+        addQ("BONUS. Honest rating of the last month (0-10):", a => {
+          const score = a.rating !== null ? `${a.rating}/10` : "N/A";
+          return (a.ratingNote || "").trim() ? `${score} — ${a.ratingNote.trim()}` : score;
+        });
+
+        const hasRapid = players.some(k => Object.keys(state.answers[k].rapid || {}).length > 0);
+        if (hasRapid) {
+          lines.push("BLITZ ROUND:");
+          RAPID_QUESTIONS.forEach(rq => {
+            const vals = players.map(k => `${playerLabel(k)}: ${state.answers[k].rapid[rq.id] || "—"}`).join(" | ");
+            lines.push(`  • ${rq.prompt} ${vals}`);
+          });
+        }
+        return lines.join("\n");
+      }
+
+      async function copyToClipboard(text, okMsg) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(okMsg);
+        }
+      }
+
+      function renderReveal(stage) {
+        const showBoth = hasSecondPlayerData();
+        const players = showBoth ? ["p1", "p2"] : ["p1"];
+        const r1 = state.answers.p1.rating;
+        const r2 = state.answers.p2.rating;
+        const avg = (showBoth && r1 !== null && r2 !== null)
+          ? ((r1 + r2) / 2).toFixed(1).replace(/\.0$/, "")
+          : null;
+
+        const shareKey = state.activePlayer === "p2" ? "p2" : "p1";
+        const shareUrl = buildShareUrl(shareKey);
+        const isLocalFile = window.location.protocol === "file:";
+
+        const block = (tag, title, renderer) => `
+          <div class="summary-item">
+            <div class="summary-q">${escapeHtml(tag)}</div>
+            <p class="summary-q-text">${escapeHtml(title)}</p>
+            <div class="answer-grid ${players.length === 1 ? "single" : ""}">
+              ${players.map(k => `
+                <div class="answer-box">
+                  <span class="answer-who ${k === "p2" ? "p2" : ""}">${escapeHtml(playerLabel(k))}</span>
+                  ${renderer(state.answers[k])}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        const anyRapid = players.some(k => Object.keys(state.answers[k].rapid || {}).length > 0);
+        let rapidHtml = "";
+        if (anyRapid) {
+          let matches = 0;
+          const rows = RAPID_QUESTIONS.map(rq => {
+            const v1 = state.answers.p1.rapid[rq.id];
+            const v2 = state.answers.p2.rapid[rq.id];
+            const isMatch = showBoth && v1 && v2 && v1 === v2;
+            if (isMatch) matches++;
+            return `
+              <div style="padding:9px 0;border-bottom:1.5px dashed var(--border);">
+                <div style="font-weight:700;font-size:0.89rem;margin-bottom:4px;">
+                  ${escapeHtml(rq.prompt)}
+                  ${isMatch ? `<span class="match-badge">★ MATCH</span>` : ""}
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.83rem;color:var(--ink-muted);">
+                  ${players.map(k => `<span><strong style="color:var(--ink);">${escapeHtml(playerLabel(k))}:</strong> ${escapeHtml(state.answers[k].rapid[rq.id] || "—")}</span>`).join(" &nbsp;·&nbsp; ")}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          rapidHtml = `
+            <div class="summary-item">
+              <div class="summary-q">Blitz Round${showBoth ? ` · ${matches}/${RAPID_QUESTIONS.length} Matches` : ""}</div>
+              ${rows}
+            </div>
+          `;
+        }
+
+        const barWidths = [3, 1, 2, 1, 3, 2, 1, 4, 1, 2, 1, 3, 2, 1, 2, 3, 1, 2, 4, 1, 2, 1, 3, 2];
+
+        stage.innerHTML = `
+          <div class="card" style="--card-accent: #24a19c;" id="receipt-card">
+            <div class="card-accent-strip"></div>
+            <div class="receipt-header">
+              <div class="issue-line">${escapeHtml(formatTimestamp(state.completedAt))}</div>
+              <h1 style="font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:6px;">The Official Receipt</h1>
+              <p class="subtitle">Nov → Dec · City A ⇄ City B Edition · zero refunds</p>
+              <div class="score-banner">
+                ${r1 !== null ? `<div class="score-pill"><strong>${r1}/10</strong><span>${escapeHtml(playerLabel("p1"))}</span></div>` : ""}
+                ${showBoth && r2 !== null ? `<div class="score-pill"><strong>${r2}/10</strong><span>${escapeHtml(playerLabel("p2"))}</span></div>` : ""}
+                ${avg !== null ? `<div class="score-pill teal"><strong>${avg}/10</strong><span>Team Avg</span></div>` : ""}
+              </div>
+            </div>
+
+            <div class="share-banner">
+              <div class="share-banner-top">
+                <div>
+                  <strong>${showBoth ? "Send your side back!" : "Send a blind-compare reply link!"}</strong>
+                  <p>${showBoth ? "This link carries your answers inside the URL — nothing is stored on any server." : `When they open this link, they can answer first (no peeking) and unlock both receipts side-by-side.`}</p>
+                </div>
+                <button type="button" class="btn btn-primary teal" id="copy-link-btn" style="padding:10px 16px;font-size:0.86rem;">Copy Reply Link</button>
+              </div>
+              <div class="share-url-row">
+                <input class="share-url-input" id="share-url-field" type="text" readonly value="${escapeHtml(shareUrl)}" aria-label="Shareable reply link" />
+              </div>
+              ${isLocalFile ? `<div class="local-hint">Heads up: this file is open locally (file://). Once hosted on a free link (e.g. Netlify Drop or GitHub Pages), this reply link becomes clickable from anywhere! For right now, use <strong>Copy as Text</strong> below.</div>` : ""}
+            </div>
+
+            ${block("01 · Green Flag", "What's one thing you like about me so far?", a => formatTextAnswer(a.q1, a.q1Tags))}
+            ${block("02 · Merge Conflicts", "Anything difficult to understand or get used to?", a => formatTextAnswer(a.q2, a.q2Tags))}
+            ${block("03 · Feature Request", "Something you wish I did or did more often?", a => formatTextAnswer(a.q3, a.q3Tags))}
+            ${block("04 · Cat Comfort Scale", "Do you feel comfortable being your authentic self around me?", formatCatAnswer)}
+            ${block("05 · Highlight Reel", "What's been your favourite moment with me so far?", a => formatTextAnswer(a.q5, a.q5Tags))}
+            ${block("06 · Next Quest & Travel", "Call date idea or travel destination on the map?", a => formatTextAnswer(a.q6, a.q6Tags))}
+            ${block("Bonus · Honest Rating", "How would you rate the last month with me, truly?", formatRatingAnswer)}
+            ${rapidHtml}
+
+            <div class="receipt-barcode">
+              <div class="barcode-bars" aria-hidden="true">${barWidths.map(w => `<i style="width:${w}px"></i>`).join("")}</div>
+              <div>COMMIT: NOV→DEC · TWO CITIES, ONE GOOD VIBE</div>
+            </div>
+
+            <div class="receipt-footer-actions">
+              <button type="button" class="btn btn-primary" id="copy-btn">Copy as Text</button>
+              <button type="button" class="btn btn-butter" id="receipt-game-btn">★ Play Mini-Game</button>
+              <button type="button" class="btn btn-secondary" id="print-btn">Print / Save PDF</button>
+              <button type="button" class="btn btn-secondary" id="boogie-btn">Confetti Boogie</button>
+              <button type="button" class="btn btn-ghost" id="edit-btn">Edit Answers</button>
+              <button type="button" class="btn btn-ghost" id="restart-btn">Start Over</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("copy-link-btn").addEventListener("click", () => {
+          copyToClipboard(shareUrl, "Reply link copied! Send it on chat.");
+        });
+        document.getElementById("share-url-field").addEventListener("click", (e) => {
+          e.target.select();
+        });
+        document.getElementById("copy-btn").addEventListener("click", () => {
+          copyToClipboard(buildPlainTextReport(), "Copied as text! Ready to paste.");
+        });
+        document.getElementById("receipt-game-btn").addEventListener("click", openMiniGame);
+        document.getElementById("print-btn").addEventListener("click", () => window.print());
+        document.getElementById("boogie-btn").addEventListener("click", () => {
+          const card = document.getElementById("receipt-card");
+          card.classList.remove("boogie");
+          void card.offsetWidth;
+          card.classList.add("boogie");
+          launchConfetti(1800);
+          showToast("Boogie certified!");
+        });
+        document.getElementById("edit-btn").addEventListener("click", () => {
+          state.screen = "question";
+          state.activePlayer = showBoth ? "p2" : "p1";
+          state.qIndex = 0;
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        document.getElementById("restart-btn").addEventListener("click", () => {
+          if (confirm("Clear these answers and start a fresh debrief?")) {
+            state = structuredClone(defaultState);
+            clearHash();
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        });
+      }
+
+      // --- Solo Mini-Game: Midnight Cat Catch (20s arcade reflex game) ---
+      const GAME_TOKENS = [
+        {
+          id: "cat", label: "Cat", pts: 15, bg: "#FFD452", weight: 28,
+          svg: `<svg width="28" height="24" viewBox="0 0 36 32" fill="none"><path d="M5 17L8 5L14 11H22L28 5L31 17C32 25 26 29 18 29C10 29 4 25 5 17Z" fill="#FFF8EE" stroke="#1E2330" stroke-width="2.4" stroke-linejoin="round"/><circle cx="13" cy="18" r="2" fill="#1E2330"/><circle cx="23" cy="18" r="2" fill="#1E2330"/><path d="M16 22L18 24L20 22" stroke="#FF6F59" stroke-width="2" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: "ramen", label: "Ramen", pts: 10, bg: "#FFF3BD", weight: 26,
+          svg: `<svg width="26" height="24" viewBox="0 0 32 30" fill="none"><path d="M4 14H28C28 22 23 26 16 26C9 26 4 22 4 14Z" fill="#FF6F59" stroke="#1E2330" stroke-width="2.3" stroke-linejoin="round"/><path d="M10 10C10 7 12 7 12 4M16 10C16 7 18 7 18 4M22 10C22 7 24 7 24 4" stroke="#1E2330" stroke-width="2" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: "plane", label: "Flight", pts: 15, bg: "#D9EBFF", weight: 20,
+          svg: `<svg width="26" height="24" viewBox="0 0 32 28" fill="none"><path d="M3 16L29 4L21 24L14 16L3 16Z" fill="#FF9248" stroke="#1E2330" stroke-width="2.2" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: "knight", label: "Knight", pts: 20, bg: "#D8F3EE", weight: 14,
+          svg: `<svg width="25" height="25" viewBox="0 0 32 32" fill="none"><path d="M9 26H23M11 26L12 18C9 17 8 12 11 9L10 6L15 8C19 7.5 24 11 22 16C21 20 19 21 19 26" fill="#FFD452" stroke="#1E2330" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="12" r="1.4" fill="#1E2330"/></svg>`
+        },
+        {
+          id: "bug", label: "BUG!", pts: -10, bg: "#FFE3D8", weight: 22, bad: true,
+          svg: `<svg width="25" height="25" viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="18" rx="7" ry="8" fill="#FF6F59" stroke="#1E2330" stroke-width="2.2"/><circle cx="16" cy="9" r="3.2" fill="#1E2330"/><path d="M5 14H9M5 20H9M23 14H27M23 20H27M16 12V26" stroke="#1E2330" stroke-width="2" stroke-linecap="round"/></svg>`
+        }
+      ];
+
+      function pickTokenDef() {
+        const total = GAME_TOKENS.reduce((s, t) => s + t.weight, 0);
+        let r = Math.random() * total;
+        for (const t of GAME_TOKENS) {
+          r -= t.weight;
+          if (r <= 0) return t;
+        }
+        return GAME_TOKENS[0];
+      }
+
+      function getGameRank(score) {
+        if (score >= 350) return "10x Coder · Full Loaf Legend";
+        if (score >= 250) return "Grandmaster Cat Whisperer";
+        if (score >= 160) return "Certified Night-Owl Pro";
+        if (score >= 80) return "Casual Snack Ninja";
+        return "Warming Up (1 AM Lag)";
+      }
+
+      function openMiniGame() {
+        if (state.screen === "game") {
+          closeMiniGame();
+          return;
+        }
+        returnScreen = state.screen;
+        stopMiniGame();
+        gameState = { ...gameState, phase: "intro", score: 0, timeLeft: 20, caught: 0, streak: 0, maxStreak: 0, newRecord: false, surpriseMode: false };
+        state.screen = "game";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function closeMiniGame() {
+        const wasSurprise = gameState.surpriseMode;
+        stopMiniGame();
+        gameState.surpriseMode = false;
+        state.screen = wasSurprise ? "reveal" : (returnScreen || "welcome");
+        if (state.screen === "game") state.screen = "welcome";
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (wasSurprise) launchConfetti(2000);
+      }
+
+      function renderGame(stage) {
+        const best = gameState.best;
+        const mult = gameState.streak >= 3 ? 2 : 1;
+        const isSurprise = gameState.surpriseMode;
+
+        let overlayHtml = "";
+        if (gameState.phase === "intro") {
+          overlayHtml = `
+            <div class="game-overlay">
+              <span class="tag-stamp" style="margin-bottom:8px;">${isSurprise ? "★ Surprise Bonus Level!" : "20-Second Solo Arcade"}</span>
+              <h2 class="q-title" style="margin-bottom:6px;">Midnight Cat Catch</h2>
+              <p class="subtitle" style="max-width:410px;">${isSurprise ? "Wait — before the receipt prints! Tap the cats, ramen, flights &amp; knights for 20 seconds. Dodge the sneaky bugs! 3+ in a row = <strong>2x Combo</strong>." : "Tap the cats, ramen, flights &amp; chess knights as they drop. Dodge the sneaky bugs! 3+ in a row triggers <strong>2x Combo</strong>."}</p>
+              <div class="game-legend">
+                <span class="legend-chip">Cat +15</span>
+                <span class="legend-chip">Knight +20</span>
+                <span class="legend-chip">Flight +15</span>
+                <span class="legend-chip">Ramen +10</span>
+                <span class="legend-chip bad">Bug −10</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                <button type="button" class="btn btn-primary teal" id="game-start-btn">${isSurprise ? "Play Surprise Round →" : "Start 20s Round →"}</button>
+                ${isSurprise ? `<button type="button" class="btn btn-ghost" id="game-skip-btn">Skip to Receipt →</button>` : ""}
+              </div>
+            </div>
+          `;
+        } else if (gameState.phase === "done") {
+          const rank = getGameRank(gameState.score);
+          overlayHtml = `
+            <div class="game-overlay">
+              <div class="game-rank-badge">${gameState.newRecord ? "★ NEW BEST · " : ""}${escapeHtml(rank)}</div>
+              <div class="game-result-score">${gameState.score}</div>
+              <div style="font-family:var(--font-mono);font-size:0.74rem;color:var(--ink-muted);">FINAL SCORE</div>
+              <div class="game-stats-row">
+                <span>Best: <strong>${gameState.best}</strong></span>
+                <span>Caught: <strong>${gameState.caught}</strong></span>
+                <span>Max Streak: <strong>${gameState.maxStreak}</strong></span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                ${isSurprise ? `<button type="button" class="btn btn-primary teal" id="game-reveal-btn">Reveal the Receipt →</button>` : ""}
+                <button type="button" class="btn ${isSurprise ? "btn-secondary" : "btn-primary"}" id="game-retry-btn">Play Again</button>
+                <button type="button" class="btn btn-butter" id="game-share-btn">Copy Score</button>
+              </div>
+            </div>
+          `;
+        }
+
+        stage.innerHTML = `
+          <div class="card" style="--card-accent: #ffd452;">
+            <div class="card-accent-strip"></div>
+            <div class="sticker-row">
+              <span class="tag-stamp">${isSurprise ? "Bonus Round Unlocked" : "Bonus Arcade · Solo"}</span>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-muted);">progress safe</span>
+            </div>
+            <div class="game-hud">
+              <div class="hud-pill"><span id="hud-score-lbl">Score</span><strong id="hud-score">${gameState.score}</strong></div>
+              <div class="hud-pill"><span>Time</span><strong id="hud-time">${gameState.timeLeft}s</strong></div>
+              <div class="hud-pill ${mult > 1 ? "hot" : ""}" id="hud-streak-box"><span>Streak</span><strong id="hud-streak">${gameState.streak}${mult > 1 ? " · x2" : ""}</strong></div>
+              <div class="hud-pill"><span>Best</span><strong id="hud-best">${best}</strong></div>
+            </div>
+
+            <div class="game-arena" id="game-arena" aria-label="Midnight Cat Catch game area">
+              ${overlayHtml}
+            </div>
+
+            <div class="actions" style="margin-top:18px;">
+              <button type="button" class="btn btn-secondary" id="game-back-btn">${isSurprise ? "Skip to Receipt →" : "← Back to Debrief"}</button>
+              <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-muted);">Tap / click fast · dodge the red bugs</span>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("game-back-btn").addEventListener("click", closeMiniGame);
+
+        const skipBtn = document.getElementById("game-skip-btn");
+        if (skipBtn) skipBtn.addEventListener("click", closeMiniGame);
+
+        const revealBtn = document.getElementById("game-reveal-btn");
+        if (revealBtn) revealBtn.addEventListener("click", closeMiniGame);
+
+        const startBtn = document.getElementById("game-start-btn");
+        if (startBtn) startBtn.addEventListener("click", () => startMiniGameLoop(stage));
+
+        const retryBtn = document.getElementById("game-retry-btn");
+        if (retryBtn) retryBtn.addEventListener("click", () => startMiniGameLoop(stage));
+
+        const shareBtn = document.getElementById("game-share-btn");
+        if (shareBtn) {
+          shareBtn.addEventListener("click", () => {
+            const rank = getGameRank(gameState.score);
+            copyToClipboard(
+              `I just scored ${gameState.score} (${rank}) in Midnight Cat Catch (streak: ${gameState.maxStreak}) — your turn to beat it!`,
+              "Score copied! Challenge sent."
+            );
+          });
+        }
+      }
+
+      function startMiniGameLoop(stage) {
+        stopMiniGame();
+        gameState = { ...gameState, phase: "playing", score: 0, timeLeft: 20, caught: 0, streak: 0, maxStreak: 0, newRecord: false };
+        renderGame(stage);
+
+        const arena = document.getElementById("game-arena");
+        const scoreEl = document.getElementById("hud-score");
+        const timeEl = document.getElementById("hud-time");
+        const streakEl = document.getElementById("hud-streak");
+        const streakBox = document.getElementById("hud-streak-box");
+        const bestEl = document.getElementById("hud-best");
+
+        const activeTokens = [];
+        let running = true;
+        let lastTs = performance.now();
+        let rafId = 0;
+
+        function updateHud() {
+          const mult = gameState.streak >= 3 ? 2 : 1;
+          scoreEl.textContent = String(gameState.score);
+          timeEl.textContent = `${gameState.timeLeft}s`;
+          streakEl.textContent = `${gameState.streak}${mult > 1 ? " · x2" : ""}`;
+          streakBox.classList.toggle("hot", mult > 1);
+          if (gameState.score > gameState.best) {
+            bestEl.textContent = String(gameState.score);
+          }
+        }
+
+        function spawnFloat(x, y, text, isBad) {
+          const f = document.createElement("div");
+          f.className = "score-float" + (isBad ? " bad" : "");
+          f.style.left = `${x}px`;
+          f.style.top = `${y}px`;
+          f.textContent = text;
+          arena.appendChild(f);
+          setTimeout(() => f.remove(), 680);
+        }
+
+        function spawnToken() {
+          if (!running || !arena) return;
+          const def = pickTokenDef();
+          const arenaW = arena.clientWidth || 320;
+          const tokSize = 58;
+          const pad = 8;
+          const baseX = pad + Math.random() * Math.max(10, arenaW - tokSize - pad * 2);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "game-token";
+          btn.style.background = def.bg;
+          btn.style.left = `${baseX}px`;
+          btn.setAttribute("aria-label", `${def.label} ${def.pts > 0 ? "+" : ""}${def.pts}`);
+          btn.innerHTML = `${def.svg}<span class="tok-pts">${def.pts > 0 ? "+" + def.pts : def.pts}</span>`;
+
+          const elapsedRatio = 1 - gameState.timeLeft / 20;
+          const item = {
+            el: btn,
+            def,
+            x: baseX,
+            y: -62,
+            speed: (92 + Math.random() * 58) * (1 + elapsedRatio * 0.45),
+            swayAmp: 8 + Math.random() * 14,
+            swayFreq: 0.0025 + Math.random() * 0.002,
+            phase: Math.random() * Math.PI * 2,
+            alive: true
+          };
+
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            if (!running || !item.alive) return;
+            item.alive = false;
+            btn.classList.add("pop-out");
+
+            const cx = item.x + tokSize / 2;
+            const cy = Math.max(24, item.y + 18);
+
+            if (def.bad) {
+              gameState.score = Math.max(0, gameState.score + def.pts);
+              gameState.streak = 0;
+              arena.classList.remove("shake");
+              void arena.offsetWidth;
+              arena.classList.add("shake");
+              spawnFloat(cx, cy, `${def.pts} BUG!`, true);
+            } else {
+              gameState.streak++;
+              gameState.maxStreak = Math.max(gameState.maxStreak, gameState.streak);
+              gameState.caught++;
+              const mult = gameState.streak >= 3 ? 2 : 1;
+              const gain = def.pts * mult;
+              gameState.score += gain;
+              spawnFloat(cx, cy, mult > 1 ? `+${gain} x2!` : `+${gain}`, false);
+            }
+            updateHud();
+            setTimeout(() => btn.remove(), 200);
+          });
+
+          arena.appendChild(btn);
+          activeTokens.push(item);
+        }
+
+        function tick(ts) {
+          if (!running) return;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          const arenaH = arena.clientHeight || 320;
+
+          for (let i = activeTokens.length - 1; i >= 0; i--) {
+            const it = activeTokens[i];
+            if (!it.alive) { activeTokens.splice(i, 1); continue; }
+            it.y += it.speed * dt;
+            const dx = Math.sin(ts * it.swayFreq + it.phase) * it.swayAmp;
+            it.el.style.top = `${it.y}px`;
+            it.el.style.transform = `translateX(${dx.toFixed(1)}px)`;
+            if (it.y > arenaH + 14) {
+              it.alive = false;
+              it.el.remove();
+              activeTokens.splice(i, 1);
+            }
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+
+        spawnToken();
+        const spawner = setInterval(spawnToken, 520);
+        const timer = setInterval(() => {
+          if (!running) return;
+          gameState.timeLeft--;
+          updateHud();
+          if (gameState.timeLeft <= 0) {
+            finish();
+          }
+        }, 1000);
+
+        function cleanup() {
+          running = false;
+          cancelAnimationFrame(rafId);
+          clearInterval(spawner);
+          clearInterval(timer);
+        }
+
+        function finish() {
+          cleanup();
+          gameCleanup = null;
+          if (gameState.score > gameState.best) {
+            gameState.best = gameState.score;
+            gameState.newRecord = true;
+            saveBestScore(gameState.best);
+          }
+          gameState.phase = "done";
+          renderGame(stage);
+          launchConfetti(2600);
+          if (gameState.newRecord) showToast(`New best: ${gameState.score}!`);
+        }
+
+        gameCleanup = cleanup;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function render() {
+        applyTheme();
+        renderProgress();
+        const gameNavLabel = document.getElementById("game-nav-label");
+        if (gameNavLabel) gameNavLabel.textContent = state.screen === "game" ? (gameState.surpriseMode ? "Receipt" : "Back") : "Mini-Game";
+        const stage = document.getElementById("stage");
+        if (state.screen === "game") renderGame(stage);
+        else if (state.screen === "incoming") renderIncoming(stage);
+        else if (state.screen === "welcome") renderWelcome(stage);
+        else if (state.screen === "question") renderQuestion(stage);
+        else if (state.screen === "pass") renderPass(stage);
+        else renderReveal(stage);
+      }
+
+      document.getElementById("game-nav-btn").addEventListener("click", openMiniGame);
+
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        state.theme = state.theme === "night" ? "day" : "night";
+        saveState();
+        applyTheme();
+        if (state.screen === "reveal") render();
+        showToast(state.theme === "night" ? "2 AM Night-Owl mode on." : "Daytime Café mode on.");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (state.screen === "game" && e.key === "Escape") {
+          closeMiniGame();
+          return;
+        }
+        if (state.screen !== "question") return;
+        const tag = (document.activeElement?.tagName || "").toLowerCase();
+        const inField = tag === "textarea" || tag === "input";
+        if (e.key === "Enter" && e.shiftKey && inField) {
+          e.preventDefault();
+          goNext();
+        } else if (!inField && e.key === "ArrowRight") {
+          goNext();
+        } else if (!inField && e.key === "ArrowLeft") {
+          goPrev();
+        }
+      });
+
+      checkIncomingHash();
+      render();
+    })();
+  </script>
+</body>
+</html>
