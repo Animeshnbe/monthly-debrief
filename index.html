@@ -2440,11 +2440,10 @@
         const map = L.map(container, { worldCopyJump: true, scrollWheelZoom: true }).setView(startCenter, startZoom);
         activeMap = map;
 
-        // Clean minimalist blank basemap (no API key needed!)
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-          attribution: "&copy; OpenStreetMap &copy; CARTO",
-          subdomains: "abcd",
-          maxZoom: 18
+        // Clean minimalist blank world map (Esri Light Gray Canvas — no API key needed!)
+        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+          maxZoom: 16
         }).addTo(map);
 
         const pinIcon = L.divIcon({
