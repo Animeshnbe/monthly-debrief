@@ -1447,7 +1447,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "monthly_debrief_somo_v2";
+      const STORAGE_KEY = "monthly_debrief_somo_v3";
       const HIGHSCORE_KEY = "monthly_debrief_cat_catch_best_v1";
       const DEFAULT_PARTNER = "Somo";
 
@@ -1674,15 +1674,26 @@
         },
         {
           id: "q6",
-          tag: "06 · Next Quest & Travel",
-          railTag: "DATE + MAP PIN",
+          tag: "06 · Next Date Idea",
+          railTag: "NEXT DATE",
+          accent: "#ff9248",
+          icon: SVG.noodles,
+          title: "What's a fun date idea for these next few weeks?",
+          hint: "Virtual call dates while we're in different cities — or the first thing we should do once we're in the same city!",
+          placeholder: "Drop a watch-party pick, a snack combo, a chaotic game, or a café idea...",
+          sparks: ["Watch party call", "Chess rematch", "Same takeout on video", "Playlist swap", "Cat café hunt", "Cook/order same dish"]
+        },
+        {
+          id: "q7",
+          tag: "07 · Dream Holiday",
+          railTag: "MAP PIN",
           accent: "#24a19c",
           icon: SVG.plane,
           type: "map",
-          title: "Pick a call date for these next few weeks — or drop a pin anywhere on the map!",
-          hint: "Remote ideas for now, plus click anywhere on the blank map to pin a future travel spot.",
-          placeholder: "Drop a watch-party pick, café idea, or why you picked that pin...",
-          sparks: ["Watch party call", "Chess rematch", "Same takeout on video", "Playlist swap", "Cat café hunt", "Mountain cabin", "Beach + zero alarms"]
+          title: "Drop a pin on your dream holiday destination!",
+          hint: "Click anywhere on the blank map to pin a spot — drag to adjust, name it, and tell me why it's on the bucket list.",
+          placeholder: "What's the first thing we're eating, seeing, or doing there?",
+          sparks: ["Beach + zero alarms", "Mountain cabin", "Food-crawl city", "Old-town wandering", "Northern lights", "Cat-friendly town"]
         },
         {
           id: "bonus",
@@ -1714,7 +1725,8 @@
           q3: "", q3Tags: [],
           q4Level: null, q4Note: "",
           q5: "", q5Tags: [],
-          q6: "", q6Tags: [], q6Pin: null,
+          q6: "", q6Tags: [],
+          q7: "", q7Tags: [], q7Pin: null,
           rating: null, ratingNote: "",
           rapid: {}
         };
@@ -1928,7 +1940,7 @@
 
       function isAnswered(id, ans) {
         if (id === "q4") return ans.q4Level !== null || (ans.q4Note && ans.q4Note.trim());
-        if (id === "q6") return (ans.q6 && ans.q6.trim().length > 0) || (ans.q6Tags || []).length > 0 || Boolean(ans.q6Pin);
+        if (id === "q7") return (ans.q7 && ans.q7.trim().length > 0) || (ans.q7Tags || []).length > 0 || Boolean(ans.q7Pin);
         if (id === "bonus") return ans.rating !== null;
         if (id === "rapid") return Object.keys(ans.rapid || {}).length > 0;
         const tags = ans[id + "Tags"] || [];
@@ -2003,7 +2015,7 @@
             </div>
 
             <div class="perks-strip">
-              <span class="mini-chip">6 real questions + 0–10</span>
+              <span class="mini-chip">7 real questions + 0–10</span>
               <span class="mini-chip">TV · chess · cats · travel</span>
               <span class="mini-chip">Shareable reply link</span>
               ${lateChip}
@@ -2220,11 +2232,11 @@
             </div>
           `).join("");
         } else if (q.type === "map") {
-          const picked = ans.q6Tags || [];
-          const pin = ans.q6Pin;
+          const picked = ans.q7Tags || [];
+          const pin = ans.q7Pin;
           const coordsText = pin ? `${pin.lat.toFixed(2)}°, ${pin.lng.toFixed(2)}°` : "No pin yet — tap map";
           bodyHtml = `
-            <div class="spark-label">Quick call-date / vibe tags (optional):</div>
+            <div class="spark-label">Optional holiday vibe tags:</div>
             <div class="spark-chips">
               ${q.sparks.map(s => `
                 <button type="button" class="spark-chip ${picked.includes(s) ? "picked" : ""}" data-spark="${escapeHtml(s)}">${escapeHtml(s)}</button>
@@ -2235,13 +2247,13 @@
                 <span>Tap anywhere to drop a pin (drag to adjust)</span>
                 <button type="button" class="pin-clear-btn" id="pin-clear-btn" ${pin ? "" : "style=\"display:none;\""}>Clear Pin</button>
               </div>
-              <div id="q6-map" aria-label="Interactive blank world map for dropping a travel pin"></div>
+              <div id="q6-map" aria-label="Interactive blank world map for dropping a dream holiday pin"></div>
               <div class="pin-meta-row">
                 <span class="pin-coords-pill" id="pin-coords-pill">📍 ${escapeHtml(coordsText)}</span>
-                <input class="pin-label-input" id="pin-label-input" type="text" maxlength="40" placeholder="Name this pin (optional, e.g. dream spot)" value="${escapeHtml(pin?.label || "")}" />
+                <input class="pin-label-input" id="pin-label-input" type="text" maxlength="40" placeholder="Name this destination (optional)" value="${escapeHtml(pin?.label || "")}" />
               </div>
             </div>
-            <textarea class="field-textarea" id="q-input" style="min-height:88px;" placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(ans.q6)}</textarea>
+            <textarea class="field-textarea" id="q-input" style="min-height:88px;" placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(ans.q7)}</textarea>
           `;
         } else {
           const picked = ans[q.id + "Tags"] || [];
@@ -2379,8 +2391,8 @@
         if (!container) return;
 
         function syncPinUI() {
-          if (ans.q6Pin) {
-            coordsPill.textContent = `📍 ${ans.q6Pin.lat.toFixed(2)}°, ${ans.q6Pin.lng.toFixed(2)}°`;
+          if (ans.q7Pin) {
+            coordsPill.textContent = `📍 ${ans.q7Pin.lat.toFixed(2)}°, ${ans.q7Pin.lng.toFixed(2)}°`;
             clearBtn.style.display = "inline-flex";
           } else {
             coordsPill.textContent = "📍 No pin yet — tap map";
@@ -2391,13 +2403,11 @@
         }
 
         labelInput.addEventListener("input", () => {
-          if (!ans.q6Pin) {
-            ans.q6Pin = { lat: 20, lng: 0, label: labelInput.value };
-          } else {
-            ans.q6Pin.label = labelInput.value;
+          if (ans.q7Pin) {
+            ans.q7Pin.label = labelInput.value;
+            saveState();
+            renderProgress();
           }
-          saveState();
-          renderProgress();
         });
 
         if (typeof window.L === "undefined") {
@@ -2413,24 +2423,24 @@
             const py = (e.clientY - rect.top) / rect.height;
             const lat = Number((80 - py * 140).toFixed(4));
             const lng = Number((-180 + px * 360).toFixed(4));
-            ans.q6Pin = { lat, lng, label: labelInput.value.trim() };
+            ans.q7Pin = { lat, lng, label: labelInput.value.trim() };
             syncPinUI();
             showToast(`Pinned ${lat.toFixed(1)}°, ${lng.toFixed(1)}°!`);
           });
           clearBtn.addEventListener("click", () => {
-            ans.q6Pin = null;
+            ans.q7Pin = null;
             labelInput.value = "";
             syncPinUI();
           });
           return;
         }
 
-        const startCenter = ans.q6Pin ? [ans.q6Pin.lat, ans.q6Pin.lng] : [22, 18];
-        const startZoom = ans.q6Pin ? 4 : 2;
+        const startCenter = ans.q7Pin ? [ans.q7Pin.lat, ans.q7Pin.lng] : [22, 18];
+        const startZoom = ans.q7Pin ? 4 : 2;
         const map = L.map(container, { worldCopyJump: true, scrollWheelZoom: true }).setView(startCenter, startZoom);
         activeMap = map;
 
-        // Clean minimalist blank basemap (light & uncluttered, fits zine aesthetic)
+        // Clean minimalist blank basemap (no API key needed!)
         L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
           attribution: "&copy; OpenStreetMap &copy; CARTO",
           subdomains: "abcd",
@@ -2448,12 +2458,12 @@
         function setPin(lat, lng, fly) {
           const rLat = Number(lat.toFixed(4));
           const rLng = Number(lng.toFixed(4));
-          ans.q6Pin = { lat: rLat, lng: rLng, label: labelInput.value.trim() };
+          ans.q7Pin = { lat: rLat, lng: rLng, label: labelInput.value.trim() };
           if (!marker) {
             marker = L.marker([rLat, rLng], { draggable: true, icon: pinIcon }).addTo(map);
             marker.on("dragend", (ev) => {
               const pos = ev.target.getLatLng();
-              ans.q6Pin = { lat: Number(pos.lat.toFixed(4)), lng: Number(pos.lng.toFixed(4)), label: labelInput.value.trim() };
+              ans.q7Pin = { lat: Number(pos.lat.toFixed(4)), lng: Number(pos.lng.toFixed(4)), label: labelInput.value.trim() };
               syncPinUI();
             });
           } else {
@@ -2463,8 +2473,8 @@
           syncPinUI();
         }
 
-        if (ans.q6Pin) {
-          setPin(ans.q6Pin.lat, ans.q6Pin.lng, false);
+        if (ans.q7Pin) {
+          setPin(ans.q7Pin.lat, ans.q7Pin.lng, false);
         }
 
         map.on("click", (e) => {
@@ -2472,7 +2482,7 @@
         });
 
         clearBtn.addEventListener("click", () => {
-          ans.q6Pin = null;
+          ans.q7Pin = null;
           labelInput.value = "";
           if (marker) { map.removeLayer(marker); marker = null; }
           syncPinUI();
@@ -2603,9 +2613,9 @@
         `;
       }
 
-      function formatQ6Answer(ans) {
-        const base = formatTextAnswer(ans.q6, ans.q6Tags);
-        const pin = ans.q6Pin;
+      function formatQ7Answer(ans) {
+        const base = formatTextAnswer(ans.q7, ans.q7Tags);
+        const pin = ans.q7Pin;
         if (!pin || typeof pin.lat !== "number" || typeof pin.lng !== "number") return base;
         const link = `https://www.openstreetmap.org/?mlat=${pin.lat}&mlon=${pin.lng}#map=7/${pin.lat}/${pin.lng}`;
         const label = (pin.label || "").trim();
@@ -2615,7 +2625,7 @@
             <a href="${link}" target="_blank" rel="noopener noreferrer">Open Map ↗</a>
           </div>
         `;
-        const isEmptyText = !(ans.q6 || "").trim() && !(ans.q6Tags || []).length;
+        const isEmptyText = !(ans.q7 || "").trim() && !(ans.q7Tags || []).length;
         return (isEmptyText ? "" : base) + pinHtml;
       }
 
@@ -2650,11 +2660,12 @@
           return (a.q4Note || "").trim() ? `${lbl} | ${a.q4Note.trim()}` : lbl;
         });
         addQ("5. Favourite moment so far?", a => joinTagText(a.q5Tags, a.q5));
-        addQ("6. Call date idea / travel pin?", a => {
-          const base = joinTagText(a.q6Tags, a.q6);
-          if (!a.q6Pin) return base;
-          const lbl = (a.q6Pin.label || "").trim();
-          const pinStr = `📍 ${lbl ? lbl + " " : ""}(${a.q6Pin.lat.toFixed(2)}°, ${a.q6Pin.lng.toFixed(2)}°) https://www.openstreetmap.org/?mlat=${a.q6Pin.lat}&mlon=${a.q6Pin.lng}#map=7/${a.q6Pin.lat}/${a.q6Pin.lng}`;
+        addQ("6. Next date idea?", a => joinTagText(a.q6Tags, a.q6));
+        addQ("7. Dream holiday destination pin?", a => {
+          const base = joinTagText(a.q7Tags, a.q7);
+          if (!a.q7Pin) return base;
+          const lbl = (a.q7Pin.label || "").trim();
+          const pinStr = `📍 ${lbl ? lbl + " " : ""}(${a.q7Pin.lat.toFixed(2)}°, ${a.q7Pin.lng.toFixed(2)}°) https://www.openstreetmap.org/?mlat=${a.q7Pin.lat}&mlon=${a.q7Pin.lng}#map=7/${a.q7Pin.lat}/${a.q7Pin.lng}`;
           return base === "(blank)" ? pinStr : `${base} | ${pinStr}`;
         });
         addQ("BONUS. Honest rating of the last month (0-10):", a => {
@@ -2781,7 +2792,8 @@
             ${block("03 · Feature Request", "Something you wish I did or did more often?", a => formatTextAnswer(a.q3, a.q3Tags))}
             ${block("04 · Cat Comfort Scale", "Do you feel comfortable being your authentic self around me?", formatCatAnswer)}
             ${block("05 · Highlight Reel", "What's been your favourite moment with me so far?", a => formatTextAnswer(a.q5, a.q5Tags))}
-            ${block("06 · Next Quest & Travel", "Call date idea or pinned travel spot?", formatQ6Answer)}
+            ${block("06 · Next Date Idea", "What's a fun date idea for these next few weeks?", a => formatTextAnswer(a.q6, a.q6Tags))}
+            ${block("07 · Dream Holiday", "Where's the dream holiday pin on the map?", formatQ7Answer)}
             ${block("Bonus · Honest Rating", "How would you rate the last month with me, truly?", formatRatingAnswer)}
             ${rapidHtml}
 
