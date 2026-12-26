@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg: #fff8ee;
@@ -902,6 +904,220 @@
       color: var(--ink-muted);
       letter-spacing: 0.12em;
     }
+
+    /* Interactive Travel Pin Map (Q6) */
+    .pin-map-box {
+      margin: 14px 0 14px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+    }
+    .pin-map-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #q6-map {
+      width: 100%;
+      height: 260px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      background: #e9f2f7;
+      z-index: 1;
+      cursor: crosshair;
+    }
+    .map-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #1e2330;
+      background:
+        linear-gradient(rgba(30,35,48,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(30,35,48,0.08) 1px, transparent 1px),
+        #eef5f9;
+      background-size: 28px 28px;
+    }
+    .pin-meta-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .pin-coords-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.8px solid var(--border);
+      background: var(--mint);
+      color: var(--ink);
+    }
+    .pin-label-input {
+      flex: 1;
+      min-width: 170px;
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1.8px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .pin-clear-btn {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.8px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .pin-clear-btn:hover { background: var(--peach); color: #1e2330; }
+    .pin-receipt-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      border: 1.8px solid var(--border);
+      background: var(--sky);
+      color: #1e2330;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    html[data-theme="night"] .pin-receipt-badge { color: #fff6e8; }
+    .pin-receipt-badge a {
+      color: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    .custom-map-pin {
+      width: 24px;
+      height: 24px;
+      background: #ff6f59;
+      border: 3px solid #1e2330;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      box-shadow: 2px 2px 0 rgba(30, 35, 48, 0.35);
+    }
+    .custom-map-pin::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff8ee;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* End Credits & Bedtime Reminder */
+    .end-credits {
+      margin-top: 18px;
+      padding: 18px 16px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-soft);
+      text-align: center;
+    }
+    .credits-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .credits-title {
+      font-family: var(--font-display);
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .spotify-embed-wrap {
+      max-width: 480px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #121212;
+      box-shadow: var(--shadow-sm);
+    }
+    .spotify-embed-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 152px;
+      border: 0;
+    }
+    .credits-line {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin: 12px auto 0;
+      max-width: 460px;
+    }
+    .credits-line strong { color: var(--ink); }
+
+    .bedtime-card {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 2px dashed var(--border);
+      border-radius: 15px;
+      background: var(--sky);
+      color: #1e2330;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    html[data-theme="night"] .bedtime-card {
+      background: #2f3562;
+      color: #fff6e8;
+    }
+    .bedtime-card strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+    .bedtime-card span {
+      font-size: 0.83rem;
+      line-height: 1.45;
+      opacity: 0.9;
+    }
+    @media print {
+      .end-credits, .bedtime-card { break-inside: avoid; }
+    }
     .barcode-bars {
       display: inline-flex;
       gap: 2px;
@@ -1237,6 +1453,13 @@
 
       let returnScreen = "welcome";
       let gameCleanup = null;
+      let activeMap = null;
+      function destroyActiveMap() {
+        if (activeMap) {
+          try { activeMap.remove(); } catch { /* ignore */ }
+          activeMap = null;
+        }
+      }
       let gameState = { phase: "intro", score: 0, best: loadBestScore(), timeLeft: 20, caught: 0, maxStreak: 0, streak: 0, newRecord: false, surpriseMode: false };
 
       function loadBestScore() {
@@ -1363,12 +1586,12 @@
         {
           id: "cat",
           prompt: "Shared cat personality tonight?",
-          options: ["3 AM zoomies", "16-hour nap squad", "Judgy bookshelf loaf", "Walking on the keyboard"]
+          options: ["3 AM zoomies", "16-hour nap squad", "Treat-o'clock negotiator", "Walking on the keyboard"]
         },
         {
           id: "snack",
           prompt: "Ultimate 1 AM call snack?",
-          options: ["Ramen / Maggi", "Ice cream tub", "Fries & dip", "Just vibes & water"]
+          options: ["Ramen / Maggi", "Ice cream tub", "Pizza and fries", "Just vibes & water"]
         },
         {
           id: "dance",
@@ -1455,10 +1678,11 @@
           railTag: "DATE + MAP PIN",
           accent: "#24a19c",
           icon: SVG.plane,
-          title: "Pick a call date for these next few weeks — or a place we should travel to someday!",
-          hint: "Remote ideas while we're in different cities, plus any cat-friendly food destination on your list.",
-          placeholder: "Drop a watch-party pick, a city, a café, or a chaotic itinerary...",
-          sparks: ["Watch party call", "Chess rematch", "Same takeout on video", "Playlist swap", "Cat café hunt", "Japan food crawl", "Europe wandering", "Mountain cabin", "Beach + zero alarms"]
+          type: "map",
+          title: "Pick a call date for these next few weeks — or drop a pin anywhere on the map!",
+          hint: "Remote ideas for now, plus click anywhere on the blank map to pin a future travel spot.",
+          placeholder: "Drop a watch-party pick, café idea, or why you picked that pin...",
+          sparks: ["Watch party call", "Chess rematch", "Same takeout on video", "Playlist swap", "Cat café hunt", "Mountain cabin", "Beach + zero alarms"]
         },
         {
           id: "bonus",
@@ -1490,7 +1714,7 @@
           q3: "", q3Tags: [],
           q4Level: null, q4Note: "",
           q5: "", q5Tags: [],
-          q6: "", q6Tags: [],
+          q6: "", q6Tags: [], q6Pin: null,
           rating: null, ratingNote: "",
           rapid: {}
         };
@@ -1704,6 +1928,7 @@
 
       function isAnswered(id, ans) {
         if (id === "q4") return ans.q4Level !== null || (ans.q4Note && ans.q4Note.trim());
+        if (id === "q6") return (ans.q6 && ans.q6.trim().length > 0) || (ans.q6Tags || []).length > 0 || Boolean(ans.q6Pin);
         if (id === "bonus") return ans.rating !== null;
         if (id === "rapid") return Object.keys(ans.rapid || {}).length > 0;
         const tags = ans[id + "Tags"] || [];
@@ -1994,6 +2219,30 @@
               </div>
             </div>
           `).join("");
+        } else if (q.type === "map") {
+          const picked = ans.q6Tags || [];
+          const pin = ans.q6Pin;
+          const coordsText = pin ? `${pin.lat.toFixed(2)}°, ${pin.lng.toFixed(2)}°` : "No pin yet — tap map";
+          bodyHtml = `
+            <div class="spark-label">Quick call-date / vibe tags (optional):</div>
+            <div class="spark-chips">
+              ${q.sparks.map(s => `
+                <button type="button" class="spark-chip ${picked.includes(s) ? "picked" : ""}" data-spark="${escapeHtml(s)}">${escapeHtml(s)}</button>
+              `).join("")}
+            </div>
+            <div class="pin-map-box">
+              <div class="pin-map-head">
+                <span>Tap anywhere to drop a pin (drag to adjust)</span>
+                <button type="button" class="pin-clear-btn" id="pin-clear-btn" ${pin ? "" : "style=\"display:none;\""}>Clear Pin</button>
+              </div>
+              <div id="q6-map" aria-label="Interactive blank world map for dropping a travel pin"></div>
+              <div class="pin-meta-row">
+                <span class="pin-coords-pill" id="pin-coords-pill">📍 ${escapeHtml(coordsText)}</span>
+                <input class="pin-label-input" id="pin-label-input" type="text" maxlength="40" placeholder="Name this pin (optional, e.g. dream spot)" value="${escapeHtml(pin?.label || "")}" />
+              </div>
+            </div>
+            <textarea class="field-textarea" id="q-input" style="min-height:88px;" placeholder="${escapeHtml(q.placeholder)}">${escapeHtml(ans.q6)}</textarea>
+          `;
         } else {
           const picked = ans[q.id + "Tags"] || [];
           bodyHtml = `
@@ -2113,8 +2362,123 @@
           });
         }
 
+        if (q.type === "map") {
+          initPinMap(ans);
+        }
+
         document.getElementById("prev-btn").addEventListener("click", goPrev);
         document.getElementById("next-btn").addEventListener("click", goNext);
+      }
+
+      function initPinMap(ans) {
+        destroyActiveMap();
+        const container = document.getElementById("q6-map");
+        const coordsPill = document.getElementById("pin-coords-pill");
+        const labelInput = document.getElementById("pin-label-input");
+        const clearBtn = document.getElementById("pin-clear-btn");
+        if (!container) return;
+
+        function syncPinUI() {
+          if (ans.q6Pin) {
+            coordsPill.textContent = `📍 ${ans.q6Pin.lat.toFixed(2)}°, ${ans.q6Pin.lng.toFixed(2)}°`;
+            clearBtn.style.display = "inline-flex";
+          } else {
+            coordsPill.textContent = "📍 No pin yet — tap map";
+            clearBtn.style.display = "none";
+          }
+          saveState();
+          renderProgress();
+        }
+
+        labelInput.addEventListener("input", () => {
+          if (!ans.q6Pin) {
+            ans.q6Pin = { lat: 20, lng: 0, label: labelInput.value };
+          } else {
+            ans.q6Pin.label = labelInput.value;
+          }
+          saveState();
+          renderProgress();
+        });
+
+        if (typeof window.L === "undefined") {
+          container.innerHTML = `
+            <div class="map-fallback">
+              <strong>Offline blank map grid</strong>
+              <span style="margin-top:4px;max-width:300px;">Map tiles need internet — you can still type your spot name below, or tap anywhere here to drop a rough lat/lng pin!</span>
+            </div>
+          `;
+          container.addEventListener("click", (e) => {
+            const rect = container.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+            const lat = Number((80 - py * 140).toFixed(4));
+            const lng = Number((-180 + px * 360).toFixed(4));
+            ans.q6Pin = { lat, lng, label: labelInput.value.trim() };
+            syncPinUI();
+            showToast(`Pinned ${lat.toFixed(1)}°, ${lng.toFixed(1)}°!`);
+          });
+          clearBtn.addEventListener("click", () => {
+            ans.q6Pin = null;
+            labelInput.value = "";
+            syncPinUI();
+          });
+          return;
+        }
+
+        const startCenter = ans.q6Pin ? [ans.q6Pin.lat, ans.q6Pin.lng] : [22, 18];
+        const startZoom = ans.q6Pin ? 4 : 2;
+        const map = L.map(container, { worldCopyJump: true, scrollWheelZoom: true }).setView(startCenter, startZoom);
+        activeMap = map;
+
+        // Clean minimalist blank basemap (light & uncluttered, fits zine aesthetic)
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+          attribution: "&copy; OpenStreetMap &copy; CARTO",
+          subdomains: "abcd",
+          maxZoom: 18
+        }).addTo(map);
+
+        const pinIcon = L.divIcon({
+          className: "",
+          html: `<div class="custom-map-pin"></div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 24]
+        });
+
+        let marker = null;
+        function setPin(lat, lng, fly) {
+          const rLat = Number(lat.toFixed(4));
+          const rLng = Number(lng.toFixed(4));
+          ans.q6Pin = { lat: rLat, lng: rLng, label: labelInput.value.trim() };
+          if (!marker) {
+            marker = L.marker([rLat, rLng], { draggable: true, icon: pinIcon }).addTo(map);
+            marker.on("dragend", (ev) => {
+              const pos = ev.target.getLatLng();
+              ans.q6Pin = { lat: Number(pos.lat.toFixed(4)), lng: Number(pos.lng.toFixed(4)), label: labelInput.value.trim() };
+              syncPinUI();
+            });
+          } else {
+            marker.setLatLng([rLat, rLng]);
+          }
+          if (fly) map.panTo([rLat, rLng]);
+          syncPinUI();
+        }
+
+        if (ans.q6Pin) {
+          setPin(ans.q6Pin.lat, ans.q6Pin.lng, false);
+        }
+
+        map.on("click", (e) => {
+          setPin(e.latlng.lat, e.latlng.lng, false);
+        });
+
+        clearBtn.addEventListener("click", () => {
+          ans.q6Pin = null;
+          labelInput.value = "";
+          if (marker) { map.removeLayer(marker); marker = null; }
+          syncPinUI();
+        });
+
+        setTimeout(() => { if (activeMap === map) map.invalidateSize(); }, 180);
       }
 
       function goPrev() {
@@ -2239,6 +2603,22 @@
         `;
       }
 
+      function formatQ6Answer(ans) {
+        const base = formatTextAnswer(ans.q6, ans.q6Tags);
+        const pin = ans.q6Pin;
+        if (!pin || typeof pin.lat !== "number" || typeof pin.lng !== "number") return base;
+        const link = `https://www.openstreetmap.org/?mlat=${pin.lat}&mlon=${pin.lng}#map=7/${pin.lat}/${pin.lng}`;
+        const label = (pin.label || "").trim();
+        const pinHtml = `
+          <div class="pin-receipt-badge">
+            <span>📍 ${label ? escapeHtml(label) + " · " : ""}${pin.lat.toFixed(2)}°, ${pin.lng.toFixed(2)}°</span>
+            <a href="${link}" target="_blank" rel="noopener noreferrer">Open Map ↗</a>
+          </div>
+        `;
+        const isEmptyText = !(ans.q6 || "").trim() && !(ans.q6Tags || []).length;
+        return (isEmptyText ? "" : base) + pinHtml;
+      }
+
       function buildPlainTextReport() {
         const showBoth = hasSecondPlayerData();
         const players = showBoth ? ["p1", "p2"] : ["p1"];
@@ -2270,7 +2650,13 @@
           return (a.q4Note || "").trim() ? `${lbl} | ${a.q4Note.trim()}` : lbl;
         });
         addQ("5. Favourite moment so far?", a => joinTagText(a.q5Tags, a.q5));
-        addQ("6. Call date idea / travel destination?", a => joinTagText(a.q6Tags, a.q6));
+        addQ("6. Call date idea / travel pin?", a => {
+          const base = joinTagText(a.q6Tags, a.q6);
+          if (!a.q6Pin) return base;
+          const lbl = (a.q6Pin.label || "").trim();
+          const pinStr = `📍 ${lbl ? lbl + " " : ""}(${a.q6Pin.lat.toFixed(2)}°, ${a.q6Pin.lng.toFixed(2)}°) https://www.openstreetmap.org/?mlat=${a.q6Pin.lat}&mlon=${a.q6Pin.lng}#map=7/${a.q6Pin.lat}/${a.q6Pin.lng}`;
+          return base === "(blank)" ? pinStr : `${base} | ${pinStr}`;
+        });
         addQ("BONUS. Honest rating of the last month (0-10):", a => {
           const score = a.rating !== null ? `${a.rating}/10` : "N/A";
           return (a.ratingNote || "").trim() ? `${score} — ${a.ratingNote.trim()}` : score;
@@ -2395,9 +2781,35 @@
             ${block("03 · Feature Request", "Something you wish I did or did more often?", a => formatTextAnswer(a.q3, a.q3Tags))}
             ${block("04 · Cat Comfort Scale", "Do you feel comfortable being your authentic self around me?", formatCatAnswer)}
             ${block("05 · Highlight Reel", "What's been your favourite moment with me so far?", a => formatTextAnswer(a.q5, a.q5Tags))}
-            ${block("06 · Next Quest & Travel", "Call date idea or travel destination on the map?", a => formatTextAnswer(a.q6, a.q6Tags))}
+            ${block("06 · Next Quest & Travel", "Call date idea or pinned travel spot?", formatQ6Answer)}
             ${block("Bonus · Honest Rating", "How would you rate the last month with me, truly?", formatRatingAnswer)}
             ${rapidHtml}
+
+            <div class="end-credits">
+              <div class="credits-kicker">★ End Credits · Now Playing ★</div>
+              <h3 class="credits-title">One song for the credits roll</h3>
+              <div class="spotify-embed-wrap">
+                <iframe
+                  title="Spotify end-credits track"
+                  src="https://open.spotify.com/embed/track/0Q4oZdUT0ddDMeN9snzgvS?utm_source=generator&amp;theme=0"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  loading="lazy"></iframe>
+              </div>
+              <a class="btn btn-butter" style="padding:9px 16px;font-size:0.84rem;" href="https://open.spotify.com/track/0Q4oZdUT0ddDMeN9snzgvS?si=bhFb7_NjR_Wu5Bx9gEkIBw&amp;utm_source=whatsapp&amp;sci=spotify%3Acard-config%3A3Z4Y4X3QoTFsvzfgCPHHRt" target="_blank" rel="noopener noreferrer">Open on Spotify ↗</a>
+              <p class="credits-line">
+                Co-built with a little help from <strong>Antigravity</strong> — your friendly AI pair programmer.
+                Zero bugs shipped (probably), zero sleep lost on my end, all the good vibes on yours.
+              </p>
+              <div class="bedtime-card">
+                <div style="flex-shrink:0;">${SVG.moonStar()}</div>
+                <div>
+                  <strong>${isLateNight() ? `Psst — it's ${escapeHtml(new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}!` : "Official Bedtime Reminder"}</strong>
+                  <span>${isLateNight()
+                    ? `Close the tabs, drink some water, give the imaginary cat a pat, and go to sleep, ${escapeHtml(state.p1Name.trim() || DEFAULT_PARTNER)}. The code &amp; chess puzzles will still be there tomorrow.`
+                    : `Friendly note for later tonight: don't stay up debugging life at 2 AM — drink some water, close the tabs, and actually get some sleep!`}</span>
+                </div>
+              </div>
+            </div>
 
             <div class="receipt-barcode">
               <div class="barcode-bars" aria-hidden="true">${barWidths.map(w => `<i style="width:${w}px"></i>`).join("")}</div>
@@ -2776,6 +3188,7 @@
       }
 
       function render() {
+        destroyActiveMap();
         applyTheme();
         renderProgress();
         const gameNavLabel = document.getElementById("game-nav-label");
